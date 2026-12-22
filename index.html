@@ -3,42 +3,42 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ほにゅうるいポケット図鑑 Ver.3</title>
-<script src="https://unpkg.com"></script>
+<title>ほにゅうるいポケット図鑑 Ver.4</title>
+<script src="https://cloudflare.com"></script>
 <style>
   body { font-family: 'Helvetica Neue', Arial, sans-serif; background: #162419; color: #fff; text-align: center; margin: 0; padding: 14px; }
-  h1 { color: #a8e6cf; margin: 5px 0; font-size: 22px; }
-  .bar { background: #0e1710; border: 2px solid #ffd700; border-radius: 20px; display: inline-block; padding: 6px 18px; margin: 8px 0; font-weight: bold; color: #ffd700; font-size: 14px; }
-  button { background: #4caf50; color: #fff; border: none; padding: 9px 14px; font-size: 14px; border-radius: 8px; cursor: pointer; margin: 3px; font-weight: bold; box-shadow: 0 3px 0 #2e7d32; }
+  h1 { color: #a8e6cf; margin: 5px 0; font-size: 21px; }
+  .bar { background: #0e1710; border: 2px solid #ffd700; border-radius: 20px; display: inline-block; padding: 6px 16px; margin: 6px 0; font-weight: bold; color: #ffd700; font-size: 13px; }
+  button { background: #4caf50; color: #fff; border: none; padding: 9px 13px; font-size: 13px; border-radius: 8px; cursor: pointer; margin: 2px; font-weight: bold; box-shadow: 0 3px 0 #2e7d32; }
   button:hover { background: #66bb6a; }
   button:disabled { background: #444; color: #888; box-shadow: none; cursor: not-allowed; }
   .sec { display: none; max-width: 760px; margin: 0 auto; }
   .active { display: block; }
-  .packs { display: flex; justify-content: center; gap: 15px; flex-wrap: wrap; margin: 15px 0; }
-  .pack { width: 150px; height: 200px; border: 3px solid #fff; border-radius: 14px; display: flex; flex-direction: column; align-items: center; justify-content: center; font-weight: bold; cursor: pointer; padding: 8px; box-shadow: 0 6px 15px rgba(0,0,0,0.4); }
+  .packs { display: flex; justify-content: center; gap: 14px; flex-wrap: wrap; margin: 14px 0; }
+  .pack { width: 145px; height: 195px; border: 3px solid #fff; border-radius: 14px; display: flex; flex-direction: column; align-items: center; justify-content: center; font-weight: bold; cursor: pointer; padding: 8px; }
   .p1 { background: linear-gradient(135deg, #66bb6a, #2e7d32); }
   .p2 { background: linear-gradient(135deg, #ffa726, #e65100); }
-  .grid { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 12px; }
-  .card { width: 142px; height: 215px; background: #223325; border: 3px solid #689f38; border-radius: 10px; padding: 7px; box-sizing: border-box; display: flex; flex-direction: column; justify-content: space-between; }
+  .grid { display: flex; flex-wrap: wrap; justify-content: center; gap: 9px; margin-top: 12px; }
+  .card { width: 144px; height: 222px; background: #223325; border: 3px solid #689f38; border-radius: 10px; padding: 6px; box-sizing: border-box; display: flex; flex-direction: column; justify-content: space-between; }
   .card.SSR { border-color: #ffd700; background: #42350e; box-shadow: 0 0 12px rgba(255,215,0,0.5); }
   .card.SR { border-color: #4dd0e1; background: #163036; }
-  .top { display: flex; justify-content: space-between; font-size: 10px; color: #a5d6a7; }
-  .emoji { font-size: 36px; }
+  .top { display: flex; justify-content: space-between; font-size: 10px; color: #a5d6a7; font-weight: bold; }
+  .emoji { font-size: 34px; }
   .name { font-size: 13px; font-weight: bold; }
   .moves { font-size: 10px; background: rgba(0,0,0,0.4); padding: 4px; border-radius: 4px; text-align: left; line-height: 1.3; }
-  .stats { font-size: 11px; color: #c8e6c9; font-weight: bold; }
-  .box { background: #223325; border: 2px solid #81c784; border-radius: 10px; padding: 14px; margin: 12px 0; text-align: left; }
-  .vs { display: flex; justify-content: space-around; align-items: flex-start; flex-wrap: wrap; gap: 10px; margin: 10px 0; }
+  .stats { font-size: 10px; color: #c8e6c9; font-weight: bold; }
+  .box { background: #223325; border: 2px solid #81c784; border-radius: 10px; padding: 12px; margin: 10px 0; text-align: left; }
+  .vs { display: flex; justify-content: space-around; align-items: flex-start; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
   .bench { display: flex; justify-content: center; gap: 5px; margin-top: 6px; }
-  .mini { background: #142216; border: 1px solid #81c784; padding: 4px 7px; border-radius: 6px; font-size: 12px; cursor: pointer; }
+  .mini { background: #142216; border: 1px solid #81c784; padding: 4px 6px; border-radius: 6px; font-size: 11px; cursor: pointer; }
   .mini.dead { opacity: 0.4; text-decoration: line-through; cursor: not-allowed; }
-  .log { background: #0e1710; padding: 10px; border-radius: 8px; min-height: 75px; font-size: 13px; margin-top: 10px; text-align: left; white-space: pre-line; line-height: 1.4; }
-  input { padding: 8px; border-radius: 6px; border: 1px solid #81c784; background: #0e1710; color: #fff; font-size: 14px; width: 170px; }
+  .log { background: #0e1710; padding: 10px; border-radius: 8px; min-height: 75px; font-size: 12px; margin-top: 10px; text-align: left; white-space: pre-line; line-height: 1.4; }
+  input { padding: 8px; border-radius: 6px; border: 1px solid #81c784; background: #0e1710; color: #fff; font-size: 14px; width: 165px; }
 </style>
 </head>
 <body>
-  <h1>🐾 ほにゅうるいポケット図鑑 Ver.3 🐾</h1>
-  <div class="bar">💰 <span id="coin">300</span> G ｜ あなたのID: <span id="my-id" style="color:#4dd0e1;">発行中...</span></div>
+  <h1>🐾 ほにゅうるいポケット図鑑 Ver.4 🐾</h1>
+  <div class="bar">💰 <span id="coin">300</span> G ｜ ID: <span id="my-id" style="color:#4dd0e1;">発行中...</span></div>
   <div>
     <button onclick="tab('p-sec')">📦 ガチャ</button>
     <button onclick="tab('d-sec')">📖 図鑑・編成(<span id="cnt">0</span>/<span id="tot">0</span>)</button>
@@ -49,18 +49,18 @@
   <div id="p-sec" class="sec active">
     <p>引きたい弾を選ぼう！（1回 100G / 3枚入り）</p>
     <div class="packs">
-      <div class="pack p1" onclick="openPack(1)"><div style="font-size:32px;">🌲</div>第1弾<br>森と水辺<br><span style="color:#ffd700;font-size:12px;margin-top:6px;">[100G]</span></div>
-      <div class="pack p2" onclick="openPack(2)"><div style="font-size:32px;">🦁</div>第2弾<br>サバンナと海<br><span style="color:#ffd700;font-size:12px;margin-top:6px;">[100G]</span></div>
+      <div class="pack p1" onclick="openPack(1)"><div style="font-size:30px;">🌲</div>第1弾<br>森と水辺<br><span style="color:#ffd700;font-size:11px;margin-top:6px;">[100G]</span></div>
+      <div class="pack p2" onclick="openPack(2)"><div style="font-size:30px;">🦁</div>第2弾<br>サバンナと海<br><span style="color:#ffd700;font-size:11px;margin-top:6px;">[100G]</span></div>
     </div>
     <div id="p-res" class="grid"></div>
   </div>
 
   <div id="d-sec" class="sec">
-    <p>タップで生態を表示＆<strong>3匹までデッキ編成</strong>（★マーク）</p>
+    <p>タップで生態＆属性相性を表示（<strong>3匹までデッキ編成</strong>：★マーク）</p>
     <div id="info" class="box" style="display:none;">
       <h3 id="i-name" style="margin:0 0 4px;color:#ffd700;"></h3>
-      <div id="i-tag" style="font-size:12px;color:#a5d6a7;margin-bottom:6px;"></div>
-      <p id="i-desc" style="font-size:13px;margin:4px 0 8px;line-height:1.5;"></p>
+      <div id="i-tag" style="font-size:11px;color:#a5d6a7;margin-bottom:4px;"></div>
+      <p id="i-desc" style="font-size:12px;margin:4px 0 8px;line-height:1.5;"></p>
       <button onclick="toggleDeck()">✅ デッキに入れる / 外す</button>
     </div>
     <div id="d-grid" class="grid"></div>
@@ -68,21 +68,22 @@
 
   <div id="b-sec" class="sec">
     <div class="box" style="text-align:center;">
-      <div id="mode-lbl" style="color:#ffd700;font-weight:bold;margin-bottom:6px;">【AI対戦モード】</div>
+      <div id="mode-lbl" style="color:#ffd700;font-weight:bold;margin-bottom:4px;">【AI対戦モード】</div>
+      <div style="font-size:11px;color:#a5d6a7;margin-bottom:6px;">相性(+20ダメージ): 🌱陸＞💧水 ＞ 🔥肉 ＞ 🌱陸 ／ 🌪️空＞🌱陸</div>
       <div class="vs">
         <div>
           <div style="font-weight:bold;margin-bottom:4px;">あなた (⚡:<span id="my-en">0</span>)</div>
           <div id="my-slot"></div>
           <div id="my-bench" class="bench"></div>
         </div>
-        <div style="font-size:20px;color:#ffd700;align-self:center;">VS</div>
+        <div style="font-size:18px;color:#ffd700;align-self:center;">VS</div>
         <div>
           <div style="font-weight:bold;margin-bottom:4px;">相手 (⚡:<span id="foe-en">0</span>)</div>
           <div id="foe-slot"></div>
           <div id="foe-bench" class="bench"></div>
         </div>
       </div>
-      <div style="margin-top:10px;">
+      <div style="margin-top:8px;">
         <button id="m1-btn" onclick="act('m1')" disabled>通常ワザ</button>
         <button id="m2-btn" onclick="act('m2')" disabled style="background:#e65100;">固有ワザ(⚡2)</button>
         <button onclick="startAI()">🔄 AIと新規対戦</button>
@@ -94,32 +95,36 @@
   <div id="m-sec" class="sec">
     <div class="box">
       <h3 style="margin-top:0;color:#4dd0e1;">📡 リアルタイム通信対戦</h3>
-      <p style="font-size:13px;line-height:1.5;">1. お互いに3匹デッキを編成しておきます。<br>2. どちらかが相手の「あなたのID」を入れて「対戦申込」を押すとバトル開始！</p>
+      <p style="font-size:12px;line-height:1.5;">1. お互いに3匹デッキを編成しておきます。<br>2. どちらかが相手の「あなたのID」を入れて「対戦申込」を押すとバトル開始！</p>
       <div style="margin:10px 0;">あなたのID: <strong id="my-id-box" style="color:#ffd700;font-size:16px;">発行中...</strong></div>
       <input id="peer-in" placeholder="友達のID (zoo-xxxx)">
       <button onclick="connFriend()" style="background:#0288d1;">⚔️ 対戦申込</button>
-      <p id="c-stat" style="font-size:13px;color:#ffcc80;margin-top:8px;"></p>
+      <p id="c-stat" style="font-size:12px;color:#ffcc80;margin-top:8px;"></p>
     </div>
   </div>
 <script>
+// 属性(t): 陸, 水, 肉, 空
 const CARDS = [
-  {id:1,v:1,n:"アカギツネ",e:"🦊",hp:70,r:"N",o:"ネコ目",h:"森林",m1:"かみつく",d1:20,m2:"ゆきみみ急襲",d2:45,sp:"",d:"雪の下のネズミの足音も聞き分けてジャンプして捕まえます。"},
-  {id:2,v:1,n:"カピバラ",e:"🦫",hp:90,r:"N",o:"ネズミ目",h:"水辺",m1:"たいあたり",d1:15,m2:"おんせん癒やし",d2:20,sp:"heal30",d:"世界最大のネズミの仲間。水中に5分以上もぐれます。"},
-  {id:3,v:1,n:"オオコウモリ",e:"🦇",hp:65,r:"N",o:"コウモリ目",h:"森林",m1:"はばたく",d1:20,m2:"ちょうおんぱ",d2:35,sp:"drain15",d:"哺乳類で唯一空を飛べる仲間。指の間の膜で飛びます。"},
-  {id:4,v:1,n:"ニホンザル",e:"🐒",hp:75,r:"N",o:"サル目",h:"日本の森",m1:"ひっかく",d1:20,m2:"さる団子ガード",d2:30,sp:"heal20",d:"最も北にすむ野生のサル。冬に温泉に入ることがあります。"},
-  {id:5,v:1,n:"カモノハシ",e:"🦆",hp:85,r:"SR",o:"カモノハシ目",h:"川辺",m1:"みずでっぽう",d1:25,m2:"でんきセンサー",d2:50,sp:"",d:"卵をうむ珍しい哺乳類！くちばしで電気を感じ取ります。"},
-  {id:6,v:1,n:"ラッコ",e:"🦦",hp:95,r:"SR",o:"ネコ目",h:"北の海",m1:"しっぽ打ち",d1:25,m2:"マイ石スマッシュ",d2:55,sp:"",d:"お腹の上で石を使って貝を割る道具を使う動物です。"},
-  {id:7,v:1,n:"パンダ",e:"🐼",hp:120,r:"SSR",o:"ネコ目",h:"竹林",m1:"のしかかり",d1:30,m2:"ささのは宴会",d2:40,sp:"heal40",d:"クマ科ですが主食は竹。竹をつかむ第6の指があります。"},
-  {id:8,v:1,n:"ゴリラ",e:"🦍",hp:140,r:"SSR",o:"サル目",h:"密林",m1:"アームパンチ",d1:35,m2:"ドラミング連打",d2:70,sp:"",d:"握力400kg以上の力持ちですが、性格はとても優しいです。"},
-  {id:9,v:2,n:"ミーアキャット",e:"🦦",hp:65,r:"N",o:"ネコ目",h:"砂漠",m1:"すなかけ",d1:20,m2:"みはり番の号令",d2:35,sp:"heal20",d:"後ろ足で立ち上がり、仲間を守るために見張りをします。"},
-  {id:10,v:2,n:"カンガルー",e:"🦘",hp:90,r:"N",o:"双前歯目",h:"草原",m1:"パンチ",d1:25,m2:"しっぽ二段蹴り",d2:50,sp:"",d:"太いしっぽで体を支え、両後ろ足で強烈なキックを放ちます。"},
-  {id:11,v:2,n:"シマウマ",e:"🦓",hp:85,r:"N",o:"ウマ目",h:"サバンナ",m1:"うしろ蹴り",d1:25,m2:"しましま幻惑",d2:40,sp:"heal15",d:"しま模様は群れで動いたときに肉食獣の目をくらませます。"},
-  {id:12,v:2,n:"オットセイ",e:"🦭",hp:80,r:"N",o:"ネコ目",h:"海",m1:"ヒレ打ち",d1:20,m2:"こうそく遊泳",d2:45,sp:"",d:"前ヒレを使って陸上でも器用に歩くことができるアシカの仲間。"},
-  {id:13,v:2,n:"チーター",e:"🐆",hp:95,r:"SR",o:"ネコ目",h:"サバンナ",m1:"つめとぎ",d1:30,m2:"時速110km突撃",d2:65,sp:"",d:"地上最速の哺乳類。全力疾走は数百メートルだけ続きます。"},
-  {id:14,v:2,n:"イルカ",e:"🐬",hp:105,r:"SR",o:"クジラ偶蹄目",h:"海",m1:"アクアタックル",d1:25,m2:"エコロケーション",d2:50,sp:"drain20",d:"頭の上の鼻で呼吸し、音のはね返りで周りを見ます。"},
-  {id:15,v:2,n:"アフリカゾウ",e:"🐘",hp:150,r:"SSR",o:"ゾウ目",h:"サバンナ",m1:"ながいはな打ち",d1:35,m2:"だいちの怒り",d2:75,sp:"",d:"陸上最大の哺乳類。鼻には約4万本の筋肉があります。"},
-  {id:16,v:2,n:"シロナガスクジラ",e:"🐋",hp:170,r:"SSR",o:"クジラ偶蹄目",h:"外洋",m1:"しおふき",d1:30,m2:"30mメガプレス",d2:80,sp:"",d:"地球史上最大の動物。主食は小さなオキアミです。"}
+  {id:1,v:1,t:"肉",n:"アカギツネ",e:"🦊",hp:70,r:"N",o:"ネコ目",h:"森林",m1:"かみつく",d1:20,m2:"ゆきみみ急襲",d2:45,sp:"",d:"雪の下のネズミの足音も聞き分けて捕まえます。"},
+  {id:2,v:1,t:"水",n:"カピバラ",e:"🦫",hp:90,r:"N",o:"ネズミ目",h:"水辺",m1:"たいあたり",d1:15,m2:"おんせん癒やし",d2:20,sp:"heal30",d:"世界最大のネズミの仲間。水中に5分以上もぐれます。"},
+  {id:3,v:1,t:"空",n:"オオコウモリ",e:"🦇",hp:65,r:"N",o:"コウモリ目",h:"森林",m1:"はばたく",d1:20,m2:"ちょうおんぱ",d2:35,sp:"drain15",d:"哺乳類で唯一空を飛べる仲間。指の間の膜で飛びます。"},
+  {id:4,v:1,t:"陸",n:"ニホンザル",e:"🐒",hp:75,r:"N",o:"サル目",h:"日本の森",m1:"ひっかく",d1:20,m2:"さる団子ガード",d2:30,sp:"heal20",d:"最も北にすむ野生のサル。冬に温泉に入ることがあります。"},
+  {id:5,v:1,t:"水",n:"カモノハシ",e:"🦆",hp:85,r:"SR",o:"カモノハシ目",h:"川辺",m1:"みずでっぽう",d1:25,m2:"でんきセンサー",d2:50,sp:"",d:"卵をうむ珍しい哺乳類！くちばしで電気を感じ取ります。"},
+  {id:6,v:1,t:"水",n:"ラッコ",e:"🦦",hp:95,r:"SR",o:"ネコ目",h:"北の海",m1:"しっぽ打ち",d1:25,m2:"マイ石スマッシュ",d2:55,sp:"",d:"お腹の上で石を使って貝を割る道具を使う動物です。"},
+  {id:7,v:1,t:"陸",n:"パンダ",e:"🐼",hp:120,r:"SSR",o:"ネコ目",h:"竹林",m1:"のしかかり",d1:30,m2:"ささのは宴会",d2:40,sp:"heal40",d:"クマ科ですが主食は竹。竹をつかむ第6の指があります。"},
+  {id:8,v:1,t:"陸",n:"ゴリラ",e:"🦍",hp:140,r:"SSR",o:"サル目",h:"密林",m1:"アームパンチ",d1:35,m2:"ドラミング連打",d2:70,sp:"",d:"握力400kg以上の力持ちですが、性格はとても優しいです。"},
+  {id:9,v:2,t:"陸",n:"ミーアキャット",e:"🦦",hp:65,r:"N",o:"ネコ目",h:"砂漠",m1:"すなかけ",d1:20,m2:"みはり番の号令",d2:35,sp:"heal20",d:"後ろ足で立ち上がり、仲間を守るために見張りをします。"},
+  {id:10,v:2,t:"陸",n:"カンガルー",e:"🦘",hp:90,r:"N",o:"双前歯目",h:"草原",m1:"パンチ",d1:25,m2:"しっぽ二段蹴り",d2:50,sp:"",d:"太いしっぽで体を支え、両後ろ足で強烈なキックを放ちます。"},
+  {id:11,v:2,t:"陸",n:"シマウマ",e:"🦓",hp:85,r:"N",o:"ウマ目",h:"サバンナ",m1:"うしろ蹴り",d1:25,m2:"しましま幻惑",d2:40,sp:"heal15",d:"しま模様は群れで動いたときに肉食獣の目をくらませます。"},
+  {id:12,v:2,t:"水",n:"オットセイ",e:"🦭",hp:80,r:"N",o:"ネコ目",h:"海",m1:"ヒレ打ち",d1:20,m2:"こうそく遊泳",d2:45,sp:"",d:"前ヒレを使って陸上でも器用に歩くことができるアシカの仲間。"},
+  {id:13,v:2,t:"肉",n:"チーター",e:"🐆",hp:95,r:"SR",o:"ネコ目",h:"サバンナ",m1:"つめとぎ",d1:30,m2:"時速110km突撃",d2:65,sp:"",d:"地上最速の哺乳類。全力疾走は数百メートルだけ続きます。"},
+  {id:14,v:2,t:"水",n:"イルカ",e:"🐬",hp:105,r:"SR",o:"クジラ偶蹄目",h:"海",m1:"アクアタックル",d1:25,m2:"エコロケーション",d2:50,sp:"drain20",d:"頭の上の鼻で呼吸し、音のはね返りで周りを見ます。"},
+  {id:15,v:2,t:"陸",n:"アフリカゾウ",e:"🐘",hp:150,r:"SSR",o:"ゾウ目",h:"サバンナ",m1:"ながいはな打ち",d1:35,m2:"だいちの怒り",d2:75,sp:"",d:"陸上最大の哺乳類。鼻には約4万本の筋肉があります。"},
+  {id:16,v:2,t:"水",n:"シロナガスクジラ",e:"🐋",hp:170,r:"SSR",o:"クジラ偶蹄目",h:"外洋",m1:"しおふき",d1:30,m2:"30mメガプレス",d2:80,sp:"",d:"地球史上最大の動物。主食は小さなオキアミです。"}
 ];
+
+const T_ICON = {"陸":"🌱陸", "水":"💧水", "肉":"🔥肉", "空":"🌪️空"};
+const WEAK = {"陸":"水", "水":"肉", "肉":"陸", "空":"陸"}; // 攻撃側:有利な相手
 
 let uid = localStorage.getItem('z_uid') || ('zoo-' + Math.floor(1000 + Math.random()*9000));
 localStorage.setItem('z_uid', uid);
@@ -135,6 +140,9 @@ const peer = new Peer(uid);
 peer.on('open', id => {
   document.getElementById('my-id').innerText = id;
   document.getElementById('my-id-box').innerText = id;
+});
+peer.on('error', () => {
+  document.getElementById('my-id').innerText = uid + "(オフライン)";
 });
 peer.on('connection', c => {
   if(!deck.length) return alert('先にデッキを編成してください！');
@@ -169,10 +177,21 @@ function setup() {
     document.getElementById('mode-lbl').innerText = '【AI対戦モード】';
   });
 }
+const SUPPORTS = [
+  {id:101,n:"栄養フルーツ",e:"🍎",eff:"heal",val:40,d:"バトル場の動物のHPを40回復する。"},
+  {id:102,n:"野生の鼓動",e:"⚡",eff:"en",val:1,d:"エネルギー(⚡)をすぐに1つ増やす。"},
+  {id:103,n:"観察双眼鏡",e:"🔭",eff:"buff",val:20,d:"このターンの攻撃ダメージを+20する。"},
+  {id:104,n:"誘導ホイッスル",e:"📯",eff:"swap",val:0,d:"バトル場とベンチの動物を自由に入れ替える。"}
+];
+
+let supCol = JSON.parse(localStorage.getItem('z_sup') || '{"101":2,"102":2}');
+let supHand = [], supUsed = false, dmgBuff = 0;
+
 function save() {
   localStorage.setItem('z_coin', coin);
   localStorage.setItem('z_col', JSON.stringify(col));
   localStorage.setItem('z_deck', JSON.stringify(deck));
+  localStorage.setItem('z_sup', JSON.stringify(supCol));
   document.getElementById('coin').innerText = coin;
   document.getElementById('cnt').innerText = Object.keys(col).length;
 }
@@ -187,7 +206,7 @@ function tab(id) {
 function cHTML(c, hp = null, clk = false) {
   const star = deck.includes(c.id) ? '★' : '';
   return `<div class="card ${c.r}" ${clk ? `onclick="sInfo(${c.id})" style="cursor:pointer"` : ''}>
-    <div class="top"><span>第${c.v}弾 ${star}</span><span style="color:#ffd700">${c.r}</span></div>
+    <div class="top"><span>${T_ICON[c.t]} ${star}</span><span style="color:#ffd700">${c.r}</span></div>
     <div class="emoji">${c.e}</div><div class="name">${c.n}</div>
     <div class="moves">⚡1:${c.m1}(${c.d1})<br>⚡2:${c.m2}(${c.d2})</div>
     <div class="stats">HP:${hp !== null ? hp + '/' + c.hp : c.hp}</div></div>`;
@@ -198,7 +217,7 @@ function openPack(v) {
   coin -= 100;
   const r = document.getElementById('p-res'); r.innerHTML = '';
   const vc = CARDS.filter(c => c.v === v);
-  for(let i = 0; i < 3; i++) {
+  for(let i = 0; i < 2; i++) {
     let x = Math.random() * 100;
     let p = vc.filter(c => c.r === (x < 15 ? 'SSR' : x < 45 ? 'SR' : 'N'));
     let d = p[Math.floor(Math.random() * p.length)];
@@ -206,6 +225,10 @@ function openPack(v) {
     if(deck.length < 3 && !deck.includes(d.id)) deck.push(d.id);
     r.innerHTML += cHTML(d);
   }
+  // 3枚目はサポートカード確定枠
+  let s = SUPPORTS[Math.floor(Math.random() * SUPPORTS.length)];
+  supCol[s.id] = (supCol[s.id] || 0) + 1;
+  r.innerHTML += `<div class="card" style="border-color:#ff80ab;background:#361829;"><div class="top"><span>サポート</span><span style="color:#ff80ab">ITEM</span></div><div class="emoji">${s.e}</div><div class="name">${s.n}</div><div class="moves">${s.d}</div><div class="stats">所持:${supCol[s.id]}枚</div></div>`;
   save();
 }
 
@@ -218,8 +241,8 @@ function renderDex() {
 
 function sInfo(id) {
   view = CARDS.find(c => c.id === id);
-  document.getElementById('i-name').innerText = `${view.e} ${view.n} (所持:${col[id]}枚)`;
-  document.getElementById('i-tag').innerText = `分類:${view.o} / 生息地:${view.h}`;
+  document.getElementById('i-name').innerText = `${view.e} ${view.n} [${T_ICON[view.t]}] (所持:${col[id]}枚)`;
+  document.getElementById('i-tag').innerText = `分類:${view.o} / 生息地:${view.h} / 有利属性:${T_ICON[WEAK[view.t]]}`;
   document.getElementById('i-desc').innerText = view.d;
   document.getElementById('info').style.display = 'block';
 }
@@ -234,6 +257,15 @@ function toggleDeck() {
   save(); renderDex();
 }
 
+function initSupHand() {
+  supHand = [];
+  Object.keys(supCol).forEach(id => {
+    if(supCol[id] > 0) supHand.push({...SUPPORTS.find(s => s.id == id)});
+  });
+  supHand = supHand.slice(0, 3);
+  supUsed = false; dmgBuff = 0;
+}
+
 function startAI() {
   pvp = false; turn = true;
   document.getElementById('mode-lbl').innerText = '【AI対戦モード】';
@@ -241,8 +273,9 @@ function startAI() {
   myT = deck.map(id => ({...CARDS.find(c=>c.id===id), hp2: CARDS.find(c=>c.id===id).hp}));
   foeT = [1, 2, 3].map(() => { let c = CARDS[Math.floor(Math.random()*CARDS.length)]; return {...c, hp2: c.hp}; });
   mI = 0; fI = 0; mE = 1; fE = 1;
+  initSupHand();
   renderB();
-  document.getElementById('log').innerText = 'AIと3vs3バトル開始！';
+  document.getElementById('log').innerText = 'AIと3vs3バトル開始！サポートカードも使えるよ！';
 }
 
 function renderB() {
@@ -252,12 +285,36 @@ function renderB() {
   document.getElementById('foe-en').innerText = fE;
   document.getElementById('my-slot').innerHTML = cHTML(m, m.hp2);
   document.getElementById('foe-slot').innerHTML = cHTML(f, f.hp2);
-  document.getElementById('m1-btn').innerText = `⚡1:${m.m1}(${m.d1})`;
-  document.getElementById('m2-btn').innerText = `⚡2:${m.m2}(${m.d2})`;
+  document.getElementById('m1-btn').innerText = `⚡1:${m.m1}(${m.d1 + dmgBuff})`;
+  document.getElementById('m2-btn').innerText = `⚡2:${m.m2}(${m.d2 + dmgBuff})`;
   document.getElementById('m1-btn').disabled = !turn || mE < 1 || m.hp2 <= 0;
   document.getElementById('m2-btn').disabled = !turn || mE < 2 || m.hp2 <= 0;
   document.getElementById('my-bench').innerHTML = myT.map((c,i) => `<div class="mini ${c.hp2<=0?'dead':''}" onclick="swap(${i})">${c.e}${c.hp2}</div>`).join('');
   document.getElementById('foe-bench').innerHTML = foeT.map(c => `<div class="mini ${c.hp2<=0?'dead':''}">${c.e}${c.hp2}</div>`).join('');
+
+  let supDiv = document.getElementById('sup-bar');
+  if(!supDiv) {
+    supDiv = document.createElement('div'); supDiv.id = 'sup-bar'; supDiv.style.marginTop = '8px';
+    document.getElementById('m1-btn').parentNode.after(supDiv);
+  }
+  supDiv.innerHTML = supHand.map((s, idx) => `<button onclick="useSup(${idx})" ${!turn || supUsed ? 'disabled' : ''} style="background:#ad1457;font-size:11px;">${s.e}${s.n}</button>`).join('');
+}
+
+function useSup(idx) {
+  if(!turn || supUsed) return;
+  let s = supHand[idx], m = myT[mI];
+  supUsed = true;
+  supHand.splice(idx, 1);
+  let msg = `🃏 サポート「${s.n}」を使用！ `;
+  if(s.eff === 'heal') { m.hp2 = Math.min(m.hp, m.hp2 + s.val); msg += `${m.n}のHPが${s.val}回復！`; }
+  if(s.eff === 'en') { mE += s.val; msg += `エネルギーが+${s.val}された！`; }
+  if(s.eff === 'buff') { dmgBuff += s.val; msg += `次の攻撃ダメージ+${s.val}！`; }
+  if(s.eff === 'swap') {
+    let nxt = myT.findIndex((c, i) => i !== mI && c.hp2 > 0);
+    if(nxt !== -1) { mI = nxt; msg += `${myT[mI].n}と交代した！`; if(pvp) conn.send({t:'act', k:'swap', i:mI}); }
+  }
+  document.getElementById('log').innerText = msg;
+  renderB();
 }
 
 function swap(i) {
@@ -270,10 +327,13 @@ function swap(i) {
 
 function act(k) {
   if(!turn) return;
-  let m = myT[mI], f = foeT[fI], l = '', n = k === 'm1' ? 1 : 2, dmg = n === 1 ? m.d1 : m.d2;
+  let m = myT[mI], f = foeT[fI], l = '', n = k === 'm1' ? 1 : 2;
+  let bonus = (WEAK[m.t] === f.t) ? 20 : 0;
+  let dmg = (n === 1 ? m.d1 : m.d2) + dmgBuff + bonus;
+  dmgBuff = 0; supUsed = false;
   mE -= n;
   f.hp2 = Math.max(0, f.hp2 - dmg);
-  l += `▶${m.n}の「${n===1?m.m1:m.m2}」！${dmg}ダメージ！\n`;
+  l += `▶${m.n}の「${n===1?m.m1:m.m2}」！${dmg}ダメージ！${bonus ? '（🔥弱点＋20！）' : ''}\n`;
   if(n === 2 && m.sp.startsWith('heal')) { let h = Number(m.sp.slice(4)); m.hp2 = Math.min(m.hp, m.hp2 + h); l += `✨HPが${h}回復！\n`; }
   if(n === 2 && m.sp.startsWith('drain')) { let d = Number(m.sp.slice(5)); m.hp2 = Math.min(m.hp, m.hp2 + d); l += `✨HPを${d}吸収！\n`; }
 
@@ -298,10 +358,12 @@ function act(k) {
     turn = false; return renderB();
   }
   fE++;
-  let af = foeT[fI], u2 = fE >= 2, ad = u2 ? af.d2 : af.d1;
+  let af = foeT[fI], u2 = fE >= 2;
+  let fBonus = (WEAK[af.t] === m.t) ? 20 : 0;
+  let ad = (u2 ? af.d2 : af.d1) + fBonus;
   fE -= u2 ? 2 : 1;
   m.hp2 = Math.max(0, m.hp2 - ad);
-  l += `◀AIの${af.n}の「${u2?af.m2:af.m1}」！${ad}ダメージ！\n`;
+  l += `◀AIの${af.n}の「${u2?af.m2:af.m1}」！${ad}ダメージ！${fBonus ? '（💦弱点＋20！）' : ''}\n`;
   let nm = myT.findIndex(c => c.hp2 > 0);
   if(m.hp2 === 0) {
     if(nm === -1) {
@@ -333,10 +395,11 @@ function remoteAct(d) {
     }
     mI = nm;
   }
-  mE++; turn = true;
+  mE++; supUsed = false; turn = true;
   document.getElementById('log').innerText = d.l + 'あなたのターン！';
   renderB();
 }
 </script>
 </body>
 </html>
+
