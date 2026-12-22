@@ -49,8 +49,11 @@
     <button onclick="resetAll()" style="background:#c62828;padding:3px 7px;font-size:10px;margin-left:6px;box-shadow:none;">初期化</button>
   </div>
   <div>
-    <button onclick="tab('p-sec')">📦 ガチャ</button>
+
+        <button onclick="tab('p-sec')">📦 ガチャ</button>
     <button onclick="tab('d-sec')">📖 図鑑(<span id="cnt">0</span>/<span id="tot">36</span>)</button>
+    <button onclick="tab('deck-sec')" style="background:#6a1b9a;">🃏 デッキ編成</button>
+   
     <button onclick="tab('b-sec')">⚔️ バトル</button>
     <button onclick="tab('q-sec')" style="background:#f57f17;">🎓 生態クイズ</button>
     <button onclick="tab('m-sec')" style="background:#0277bd;">📡 友達対戦</button>
@@ -94,6 +97,14 @@
   </div>
 
   <div id="b-sec" class="sec">
+      <!-- 専用デッキ編成画面 -->
+  <div id="deck-sec" class="sec">
+    ...（貼り付けたデッキ編成のコード）...
+  </div>
+
+  <div id="b-sec" class="sec">
+    ...（もともとあったバトル画面のコード）...
+
     <div class="box" style="text-align:center;">
       <div id="mode-lbl" style="color:#ffd700;font-weight:bold;margin-bottom:4px;">【AI対戦モード】</div>
       <div style="font-size:11px;color:#a5d6a7;margin-bottom:6px;">相性(+20ダメージ): 🌱陸＞💧水 ＞ 🔥肉 ＞ 🌱陸 ／ 🌪️空＞🌱陸</div>
@@ -594,6 +605,71 @@ function ansQuiz(id) {
   }
   qAns = null;
 }
+  let supDeck = JSON.parse(localStorage.getItem('v5_supDeck') || '[101, 102, 103]');
+
+const origTab = tab;
+tab = function(id) {
+  origTab(id);
+  if(id === 'deck-sec') renderDeckTab();
+};
+
+function renderDeckTab() {
+  localStorage.setItem('v5_supDeck', JSON.stringify(supDeck));
+  // 現在の動物デッキ（先発・控え）
+  const dSlots = document.getElementById('my-deck-slots');
+  dSlots.innerHTML = deck.length ? deck.map((id, idx) => {
+    let c = CARDS.find(x => x.id === id);
+    return `<div style="text-align:center;">
+      <div style="font-size:11px;color:#ffd700;font-weight:bold;">${idx===0?'★先発':'控え'+idx}</div>
+      ${cHTML(c)}
+      <button onclick="moveFirst(${idx})" style="font-size:10px;padding:4px 6px;" ${idx===0?'disabled':''}>先発にする</button>
+      <button onclick="removeDeck(${idx})" style="background:#c62828;font-size:10px;padding:4px 6px;box-shadow:none;">外す</button>
+    </div>`;
+  }).join('') : '<p style="color:#888;font-size:12px;">下の所持リストから3匹選んでね！</p>';
+
+  // 現在のサポートデッキ
+  const sSlots = document.getElementById('my-sup-slots');
+  sSlots.innerHTML = supDeck.length ? supDeck.map((id, idx) => {
+    let s = SUPPORTS.find(x => x.id === id);
+    return `<div class="card SUP" style="height:170px;" onclick="supDeck.splice(${idx},1);renderDeckTab();">
+      <div class="top"><span>セット中</span><span style="color:#ff80ab">タップで外す</span></div>
+      <div class="emoji">${s.e}</div><div class="name">${s.n}</div><div class="moves">${s.d}</div></div>`;
+  }).join('') : '<p style="color:#888;font-size:12px;">下からサポートカードを3枚まで選べるよ！</p>';
+
+  // 所持動物プール
+  const pAni = document.getElementById('deck-pool-animals');
+  pAni.innerHTML = CARDS.filter(c => col[c.id] > 0).map(c => {
+    let inD = deck.includes(c.id);
+    return `<div onclick="addDeck(${c.id})" style="cursor:pointer;opacity:${inD?0.5:1};">${cHTML(c)}</div>`;
+  }).join('');
+
+  // 所持サポートプール
+  const pSup = document.getElementById('deck-pool-sups');
+  pSup.innerHTML = SUPPORTS.filter(s => (supCol[s.id] || 0) > 0).map(s => {
+    return `<div class="card SUP" style="height:170px;cursor:pointer;" onclick="addSupDeck(${s.id})">
+      <div class="top"><span>サポート</span><span>所持:${supCol[s.id]}</span></div>
+      <div class="emoji">${s.e}</div><div class="name">${s.n}</div><div class="moves">${s.d}</div></div>`;
+  }).join('');
+}
+
+function addDeck(id) {
+  if(deck.includes(id)) return alert('すでにチームに入っています！');
+  if(deck.length >= 3) return alert('チームは3匹までです！上の「外す」を押してから追加してね。');
+  deck.push(id); save(); renderDeckTab();
+}
+function removeDeck(idx) { deck.splice(idx, 1); save(); renderDeckTab(); }
+function moveFirst(idx) { let item = deck.splice(idx, 1)[0]; deck.unshift(item); save(); renderDeckTab(); }
+function addSupDeck(id) {
+  if(supDeck.length >= 3) return alert('サポートは3枚までです！上のカードをタップして外してから選んでね。');
+  supDeck.push(id); renderDeckTab();
+}
+
+// バトル開始時に編成したサポートデッキを読み込むように上書き
+initSupHand = function() {
+  supHand = supDeck.map(id => ({...SUPPORTS.find(s => s.id === id)})).filter(Boolean);
+  supUsed = false; dmgBuff = 0;
+};
+
 </script>
 </body>
 </html>
