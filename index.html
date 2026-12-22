@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ほにゅうるいポケット図鑑 Ver.7</title>
+<title>ほにゅうるいポケット図鑑 Ver.8</title>
 <script src="https://unpkg.com"></script>
 <style>
   body { font-family: 'Helvetica Neue', Arial, sans-serif; background: #162419; color: #fff; text-align: center; margin: 0; padding: 12px; }
@@ -22,6 +22,7 @@
   .p4 { background: linear-gradient(135deg, #42a5f5, #1565c0); }
   .grid { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 10px; }
   .card { width: 146px; height: 226px; background: #223325; border: 3px solid #689f38; border-radius: 10px; padding: 6px; box-sizing: border-box; display: flex; flex-direction: column; justify-content: space-between; }
+  .card.LEG { border-color: #ff4081; background: linear-gradient(135deg, #4a0e2e, #2b1055); box-shadow: 0 0 18px #ff4081; }
   .card.SSR { border-color: #ffd700; background: #42350e; box-shadow: 0 0 12px rgba(255,215,0,0.5); }
   .card.SR { border-color: #4dd0e1; background: #163036; }
   .card.SUP { border-color: #ff80ab; background: #361829; }
@@ -42,22 +43,21 @@
 </style>
 </head>
 <body>
-  <h1>🐾 ほにゅうるいポケット図鑑 Ver.7 🐾</h1>
+  <h1>🐾 ほにゅうるいポケット図鑑 Ver.8 🐾</h1>
   <div class="bar">
     💰 <span id="coin">300</span> G ｜ ID: <span id="my-id" style="color:#4dd0e1;">発行中...</span>
     <button onclick="resetAll()" style="background:#c62828;padding:3px 7px;font-size:10px;margin-left:6px;box-shadow:none;">初期化</button>
   </div>
   <div>
     <button onclick="tab('p-sec')">📦 ガチャ</button>
-    <button onclick="tab('d-sec')">📖 図鑑(<span id="cnt">0</span>/<span id="tot">32</span>)</button>
+    <button onclick="tab('d-sec')">📖 図鑑(<span id="cnt">0</span>/<span id="tot">36</span>)</button>
     <button onclick="tab('b-sec')">⚔️ バトル</button>
     <button onclick="tab('q-sec')" style="background:#f57f17;">🎓 生態クイズ</button>
     <button onclick="tab('m-sec')" style="background:#0277bd;">📡 友達対戦</button>
   </div>
 
-  <!-- ガチャ画面 -->
   <div id="p-sec" class="sec active">
-    <p>4種類の弾から選んでガチャを引こう！（1回 100G / 動物2枚＋サポート1枚）</p>
+    <p>4種類の弾から選んでガチャ！（1回 100G / 伝説排出率 1%）</p>
     <div class="packs">
       <div class="pack p1" onclick="openPack(1)"><div style="font-size:26px;">🌲</div>第1弾<br>森と水辺<br><span style="color:#ffd700;font-size:11px;margin-top:4px;">[100G]</span></div>
       <div class="pack p2" onclick="openPack(2)"><div style="font-size:26px;">🦁</div>第2弾<br>サバンナと海<br><span style="color:#ffd700;font-size:11px;margin-top:4px;">[100G]</span></div>
@@ -67,7 +67,6 @@
     <div id="p-res" class="grid"></div>
   </div>
 
-  <!-- 図鑑＆絞り込み＆デッキ編成 -->
   <div id="d-sec" class="sec">
     <p>タップで生態＆スタミナ表示（<strong>3匹までデッキ編成</strong>：★マーク）</p>
     <div>
@@ -94,7 +93,6 @@
     <div id="s-grid" class="grid"></div>
   </div>
 
-  <!-- バトル画面 -->
   <div id="b-sec" class="sec">
     <div class="box" style="text-align:center;">
       <div id="mode-lbl" style="color:#ffd700;font-weight:bold;margin-bottom:4px;">【AI対戦モード】</div>
@@ -123,7 +121,6 @@
     </div>
   </div>
 
-  <!-- 学習クイズ画面 -->
   <div id="q-sec" class="sec">
     <div class="box">
       <h3 style="margin-top:0;color:#ffd700;">🎓 ほにゅうるい生態クイズ（正解で +50 G！）</h3>
@@ -134,7 +131,6 @@
     </div>
   </div>
 
-  <!-- リアルタイム友達対戦 -->
   <div id="m-sec" class="sec">
     <div class="box">
       <h3 style="margin-top:0;color:#4dd0e1;">📡 リアルタイム通信対戦</h3>
@@ -187,7 +183,7 @@ const CARDS = [
   {id:31,v:4,t:"肉",n:"クズリ",e:"🦡",hp:130,st:85,r:"SSR",o:"ネコ目",h:"亜寒帯林",m1:"鋼のキバ",d1:35,m2:"不屈の猛攻",d2:70,sp:"drain20",d:"イタチ科最大の猛獣。クマやオオカミからも獲物を奪うほどの度胸を持ちます。"},
   {id:32,v:4,t:"水",n:"イッカク",e:"🦄",hp:155,st:85,r:"SSR",o:"クジラ偶蹄目",h:"北極海",m1:"うずしお",d1:35,m2:"3mスピア突撃",d2:80,sp:"",d:"「海のユニコーン」と呼ばれるクジラの仲間。長いツノは実は前歯が伸びたものです。"},
 
-  // 各弾の「伝説（LEGEND）」枠
+  // 各弾の「伝説（LEGEND）」枠（排出率1%）
   {id:33,v:1,t:"水",n:"シャチ",e:"🐬",hp:180,st:100,r:"伝説",o:"クジラ偶蹄目",h:"世界中の海",m1:"ウェーブタックル",d1:40,m2:"オーシャンハンティング",d2:90,sp:"",d:"【伝説】海の生態系の頂点に立つハンター。群れで協力しホホジロザメやクジラさえも狩る知能を持ちます。"},
   {id:34,v:2,t:"肉",n:"ヒグマ",e:"🐻",hp:185,st:95,r:"伝説",o:"ネコ目",h:"北方の森",m1:"ヘビーナックル",d1:45,m2:"べアークロー嵐",d2:95,sp:"",d:"【伝説】陸上最強クラスの猛獣。巨体ながら時速50km以上で走り、一撃で牛を倒すほどの怪力を誇ります。"},
   {id:35,v:3,t:"陸",n:"ケナガマンモス",e:"🦣",hp:200,st:100,r:"伝説",o:"ゾウ目",h:"氷河期の大地",m1:"ビッグタスク",d1:45,m2:"アイスエイジ突進",d2:95,sp:"",d:"【伝説】約1万年前まで氷河期の地球に生きていた巨大なゾウの仲間。長い体毛と分厚い脂肪で極寒に耐えました。"},
@@ -260,6 +256,7 @@ try {
   document.getElementById('my-id').innerText = uid;
   document.getElementById('my-id-box').innerText = uid;
 }
+
 function connFriend() {
   const t = document.getElementById('peer-in').value.trim();
   if(!t || !deck.length) return alert('相手のID入力とデッキ編成が必要です');
@@ -397,7 +394,7 @@ function renderB() {
   document.getElementById('m2-btn').innerText = `・${m.m2}(${m.d2 + dmgBuff}) [35ST]`;
   document.getElementById('m1-btn').disabled = !turn || m.st2 < 15 || m.hp2 <= 0;
   document.getElementById('m2-btn').disabled = !turn || m.st2 < 35 || m.hp2 <= 0;
-  document.getElementById('rest-btn').disabled = !turn || m.hp2 <= 0;
+  document.getElementById('rest-btn').disabled = !turn || m.hp2 <= 0 || m.st2 >= m.maxSt;
   document.getElementById('my-bench').innerHTML = myT.map((c,i) => `<div class="mini ${c.hp2<=0?'dead':''}" onclick="swap(${i})">${c.e}HP${c.hp2}/ST${c.st2}</div>`).join('');
   document.getElementById('foe-bench').innerHTML = foeT.map(c => `<div class="mini ${c.hp2<=0?'dead':''}">${c.e}HP${c.hp2}</div>`).join('');
 
@@ -484,7 +481,7 @@ function act(k) {
   if(k === 'rest') {
     m.st2 = Math.min(m.maxSt, m.st2 + 20);
     dmgBuff = 0;
-    l += `😮‍💨 ${m.n}は息を整えて「貯める」を行った！（スタミナ +20回復 ➡ ${m.st2}/${m.maxSt}）\n`;
+    l += `😮‍💨 ${m.n}は「貯める」でスタミナを20回復した！（ST: ${m.st2}/${m.maxSt}）\n`;
   } else {
     let n = k === 'm1' ? 1 : 2;
     let cost = n === 1 ? 15 : 35;
@@ -543,7 +540,6 @@ function act(k) {
     mI = nm; l += `${myT[mI].n}を出した！\n`;
   }
 
-  myT.forEach(c => { if(c.hp2 > 0) c.st2 = Math.min(c.maxSt, c.st2 + 5); });
   document.getElementById('log').innerText = l;
   renderB();
 }
@@ -574,7 +570,6 @@ function remoteAct(d) {
     document.getElementById('log').innerText = d.l + '😢友達に敗北…50G獲得！';
     turn = false; return renderB();
   }
-  myT.forEach(c => { if(c.hp2 > 0) c.st2 = Math.min(c.maxSt, c.st2 + 5); });
   supUsed = false; turn = true;
   document.getElementById('log').innerText = d.l + 'あなたのターン！';
   renderB();
