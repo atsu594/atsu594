@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ほにゅうるいポケット図鑑 Ver.4</title>
-<script src="https://cloudflare.com"></script>
+<title>ほにゅうるいポケット図鑑 Ver.4.1</title>
+<script src="https://unpkg.com"></script>
 <style>
   body { font-family: 'Helvetica Neue', Arial, sans-serif; background: #162419; color: #fff; text-align: center; margin: 0; padding: 14px; }
   h1 { color: #a8e6cf; margin: 5px 0; font-size: 21px; }
@@ -22,6 +22,7 @@
   .card { width: 144px; height: 222px; background: #223325; border: 3px solid #689f38; border-radius: 10px; padding: 6px; box-sizing: border-box; display: flex; flex-direction: column; justify-content: space-between; }
   .card.SSR { border-color: #ffd700; background: #42350e; box-shadow: 0 0 12px rgba(255,215,0,0.5); }
   .card.SR { border-color: #4dd0e1; background: #163036; }
+  .card.SUP { border-color: #ff80ab; background: #361829; }
   .top { display: flex; justify-content: space-between; font-size: 10px; color: #a5d6a7; font-weight: bold; }
   .emoji { font-size: 34px; }
   .name { font-size: 13px; font-weight: bold; }
@@ -37,17 +38,17 @@
 </style>
 </head>
 <body>
-  <h1>🐾 ほにゅうるいポケット図鑑 Ver.4 🐾</h1>
+  <h1>🐾 ほにゅうるいポケット図鑑 Ver.4.1 🐾</h1>
   <div class="bar">💰 <span id="coin">300</span> G ｜ ID: <span id="my-id" style="color:#4dd0e1;">発行中...</span></div>
   <div>
     <button onclick="tab('p-sec')">📦 ガチャ</button>
-    <button onclick="tab('d-sec')">📖 図鑑・編成(<span id="cnt">0</span>/<span id="tot">0</span>)</button>
+    <button onclick="tab('d-sec')">📖 図鑑・編成(<span id="cnt">0</span>/<span id="tot">16</span>)</button>
     <button onclick="tab('b-sec')">⚔️ バトル</button>
     <button onclick="tab('m-sec')">📡 友達対戦</button>
   </div>
 
   <div id="p-sec" class="sec active">
-    <p>引きたい弾を選ぼう！（1回 100G / 3枚入り）</p>
+    <p>1回 100G で<strong>動物2枚＋サポートカード1枚</strong>が手に入ります！</p>
     <div class="packs">
       <div class="pack p1" onclick="openPack(1)"><div style="font-size:30px;">🌲</div>第1弾<br>森と水辺<br><span style="color:#ffd700;font-size:11px;margin-top:6px;">[100G]</span></div>
       <div class="pack p2" onclick="openPack(2)"><div style="font-size:30px;">🦁</div>第2弾<br>サバンナと海<br><span style="color:#ffd700;font-size:11px;margin-top:6px;">[100G]</span></div>
@@ -56,14 +57,17 @@
   </div>
 
   <div id="d-sec" class="sec">
-    <p>タップで生態＆属性相性を表示（<strong>3匹までデッキ編成</strong>：★マーク）</p>
+    <p>動物をタップで生態表示＆<strong>3匹までデッキ編成</strong>（★マーク）</p>
     <div id="info" class="box" style="display:none;">
       <h3 id="i-name" style="margin:0 0 4px;color:#ffd700;"></h3>
       <div id="i-tag" style="font-size:11px;color:#a5d6a7;margin-bottom:4px;"></div>
       <p id="i-desc" style="font-size:12px;margin:4px 0 8px;line-height:1.5;"></p>
       <button onclick="toggleDeck()">✅ デッキに入れる / 外す</button>
     </div>
+    <h3 style="color:#a8e6cf;margin:12px 0 4px;font-size:15px;">🐾 ほにゅうるい図鑑</h3>
     <div id="d-grid" class="grid"></div>
+    <h3 style="color:#ff80ab;margin:18px 0 4px;font-size:15px;">🃏 所持サポートカード</h3>
+    <div id="s-grid" class="grid"></div>
   </div>
 
   <div id="b-sec" class="sec">
@@ -88,6 +92,7 @@
         <button id="m2-btn" onclick="act('m2')" disabled style="background:#e65100;">固有ワザ(⚡2)</button>
         <button onclick="startAI()">🔄 AIと新規対戦</button>
       </div>
+      <div id="sup-bar" style="margin-top:8px;"></div>
       <div id="log" class="log">ガチャを引いて「AIと新規対戦」または「友達対戦」を始めよう！</div>
     </div>
   </div>
@@ -103,7 +108,6 @@
     </div>
   </div>
 <script>
-// 属性(t): 陸, 水, 肉, 空
 const CARDS = [
   {id:1,v:1,t:"肉",n:"アカギツネ",e:"🦊",hp:70,r:"N",o:"ネコ目",h:"森林",m1:"かみつく",d1:20,m2:"ゆきみみ急襲",d2:45,sp:"",d:"雪の下のネズミの足音も聞き分けて捕まえます。"},
   {id:2,v:1,t:"水",n:"カピバラ",e:"🦫",hp:90,r:"N",o:"ネズミ目",h:"水辺",m1:"たいあたり",d1:15,m2:"おんせん癒やし",d2:20,sp:"heal30",d:"世界最大のネズミの仲間。水中に5分以上もぐれます。"},
@@ -123,18 +127,24 @@ const CARDS = [
   {id:16,v:2,t:"水",n:"シロナガスクジラ",e:"🐋",hp:170,r:"SSR",o:"クジラ偶蹄目",h:"外洋",m1:"しおふき",d1:30,m2:"30mメガプレス",d2:80,sp:"",d:"地球史上最大の動物。主食は小さなオキアミです。"}
 ];
 
+const SUPPORTS = [
+  {id:101,n:"栄養フルーツ",e:"🍎",eff:"heal",val:40,d:"バトル場の動物のHPを40回復する。"},
+  {id:102,n:"野生の鼓動",e:"⚡",eff:"en",val:1,d:"エネルギー(⚡)をすぐに1つ増やす。"},
+  {id:103,n:"観察双眼鏡",e:"🔭",eff:"buff",val:20,d:"このターンの攻撃ダメージを+20する。"},
+  {id:104,n:"誘導ホイッスル",e:"📯",eff:"swap",val:0,d:"バトル場とベンチの動物を自由に入れ替える。"}
+];
+
 const T_ICON = {"陸":"🌱陸", "水":"💧水", "肉":"🔥肉", "空":"🌪️空"};
-const WEAK = {"陸":"水", "水":"肉", "肉":"陸", "空":"陸"}; // 攻撃側:有利な相手
+const WEAK = {"陸":"水", "水":"肉", "肉":"陸", "空":"陸"};
 
 let uid = localStorage.getItem('z_uid') || ('zoo-' + Math.floor(1000 + Math.random()*9000));
 localStorage.setItem('z_uid', uid);
-let coin = Number(localStorage.getItem('z_coin')) || 300;
+let coin = localStorage.getItem('z_coin') !== null ? Number(localStorage.getItem('z_coin')) : 300;
 let col = JSON.parse(localStorage.getItem('z_col') || '{}');
 let deck = JSON.parse(localStorage.getItem('z_deck') || '[]');
+let supCol = JSON.parse(localStorage.getItem('z_sup') || '{"101":2,"102":2}');
 let view = null, myT = [], foeT = [], mI = 0, fI = 0, mE = 0, fE = 0, pvp = false, turn = true, conn = null;
-
-document.getElementById('tot').innerText = CARDS.length;
-save();
+let supHand = [], supUsed = false, dmgBuff = 0;
 
 const peer = new Peer(uid);
 peer.on('open', id => {
@@ -142,7 +152,8 @@ peer.on('open', id => {
   document.getElementById('my-id-box').innerText = id;
 });
 peer.on('error', () => {
-  document.getElementById('my-id').innerText = uid + "(オフライン)";
+  document.getElementById('my-id').innerText = uid;
+  document.getElementById('my-id-box').innerText = uid;
 });
 peer.on('connection', c => {
   if(!deck.length) return alert('先にデッキを編成してください！');
@@ -161,7 +172,8 @@ function connFriend() {
 function setup() {
   conn.on('open', () => {
     myT = deck.map(id => ({...CARDS.find(c=>c.id===id), hp2: CARDS.find(c=>c.id===id).hp}));
-    mI = 0; mE = 1; conn.send({t:'init', team:myT});
+    mI = 0; mE = 1; initSupHand();
+    conn.send({t:'init', team:myT});
     if(turn) {
       tab('b-sec');
       document.getElementById('mode-lbl').innerText = '【友達対戦中（先攻）】';
@@ -177,16 +189,6 @@ function setup() {
     document.getElementById('mode-lbl').innerText = '【AI対戦モード】';
   });
 }
-const SUPPORTS = [
-  {id:101,n:"栄養フルーツ",e:"🍎",eff:"heal",val:40,d:"バトル場の動物のHPを40回復する。"},
-  {id:102,n:"野生の鼓動",e:"⚡",eff:"en",val:1,d:"エネルギー(⚡)をすぐに1つ増やす。"},
-  {id:103,n:"観察双眼鏡",e:"🔭",eff:"buff",val:20,d:"このターンの攻撃ダメージを+20する。"},
-  {id:104,n:"誘導ホイッスル",e:"📯",eff:"swap",val:0,d:"バトル場とベンチの動物を自由に入れ替える。"}
-];
-
-let supCol = JSON.parse(localStorage.getItem('z_sup') || '{"101":2,"102":2}');
-let supHand = [], supUsed = false, dmgBuff = 0;
-
 function save() {
   localStorage.setItem('z_coin', coin);
   localStorage.setItem('z_col', JSON.stringify(col));
@@ -194,7 +196,11 @@ function save() {
   localStorage.setItem('z_sup', JSON.stringify(supCol));
   document.getElementById('coin').innerText = coin;
   document.getElementById('cnt').innerText = Object.keys(col).length;
+  document.getElementById('tot').innerText = CARDS.length;
 }
+
+// 起動時にセーブデータを画面へ反映（図鑑数バグ修正）
+save();
 
 function tab(id) {
   document.querySelectorAll('.sec').forEach(e => e.classList.remove('active'));
@@ -228,7 +234,7 @@ function openPack(v) {
   // 3枚目はサポートカード確定枠
   let s = SUPPORTS[Math.floor(Math.random() * SUPPORTS.length)];
   supCol[s.id] = (supCol[s.id] || 0) + 1;
-  r.innerHTML += `<div class="card" style="border-color:#ff80ab;background:#361829;"><div class="top"><span>サポート</span><span style="color:#ff80ab">ITEM</span></div><div class="emoji">${s.e}</div><div class="name">${s.n}</div><div class="moves">${s.d}</div><div class="stats">所持:${supCol[s.id]}枚</div></div>`;
+  r.innerHTML += `<div class="card SUP"><div class="top"><span>サポート</span><span style="color:#ff80ab">ITEM</span></div><div class="emoji">${s.e}</div><div class="name">${s.n}</div><div class="moves">${s.d}</div><div class="stats">所持:${supCol[s.id]}枚</div></div>`;
   save();
 }
 
@@ -236,6 +242,11 @@ function renderDex() {
   const g = document.getElementById('d-grid'); g.innerHTML = '';
   CARDS.forEach(c => {
     g.innerHTML += col[c.id] ? cHTML(c, null, true) : `<div class="card" style="opacity:0.3"><div class="top"><span>第${c.v}弾</span></div><div class="emoji">❓</div><div class="name">？？？</div><div class="stats">未発見</div></div>`;
+  });
+  const sg = document.getElementById('s-grid'); sg.innerHTML = '';
+  SUPPORTS.forEach(s => {
+    let cnt = supCol[s.id] || 0;
+    sg.innerHTML += `<div class="card SUP" style="opacity:${cnt>0?1:0.35}"><div class="top"><span>サポート</span><span style="color:#ff80ab">ITEM</span></div><div class="emoji">${s.e}</div><div class="name">${s.n}</div><div class="moves">${s.d}</div><div class="stats">所持:${cnt}枚</div></div>`;
   });
 }
 
@@ -259,8 +270,8 @@ function toggleDeck() {
 
 function initSupHand() {
   supHand = [];
-  Object.keys(supCol).forEach(id => {
-    if(supCol[id] > 0) supHand.push({...SUPPORTS.find(s => s.id == id)});
+  SUPPORTS.forEach(s => {
+    if((supCol[s.id] || 0) > 0) supHand.push({...s});
   });
   supHand = supHand.slice(0, 3);
   supUsed = false; dmgBuff = 0;
@@ -275,7 +286,7 @@ function startAI() {
   mI = 0; fI = 0; mE = 1; fE = 1;
   initSupHand();
   renderB();
-  document.getElementById('log').innerText = 'AIと3vs3バトル開始！サポートカードも使えるよ！';
+  document.getElementById('log').innerText = 'AIと3vs3バトル開始！下のピンク色のサポートカードも使えるよ！';
 }
 
 function renderB() {
@@ -292,12 +303,12 @@ function renderB() {
   document.getElementById('my-bench').innerHTML = myT.map((c,i) => `<div class="mini ${c.hp2<=0?'dead':''}" onclick="swap(${i})">${c.e}${c.hp2}</div>`).join('');
   document.getElementById('foe-bench').innerHTML = foeT.map(c => `<div class="mini ${c.hp2<=0?'dead':''}">${c.e}${c.hp2}</div>`).join('');
 
-  let supDiv = document.getElementById('sup-bar');
-  if(!supDiv) {
-    supDiv = document.createElement('div'); supDiv.id = 'sup-bar'; supDiv.style.marginTop = '8px';
-    document.getElementById('m1-btn').parentNode.after(supDiv);
+  const supDiv = document.getElementById('sup-bar');
+  if(supHand.length > 0) {
+    supDiv.innerHTML = '🃏 サポート: ' + supHand.map((s, idx) => `<button onclick="useSup(${idx})" ${!turn || supUsed ? 'disabled' : ''} style="background:#ad1457;font-size:11px;box-shadow:0 2px 0 #880e4f;">${s.e}${s.n}</button>`).join('');
+  } else {
+    supDiv.innerHTML = '';
   }
-  supDiv.innerHTML = supHand.map((s, idx) => `<button onclick="useSup(${idx})" ${!turn || supUsed ? 'disabled' : ''} style="background:#ad1457;font-size:11px;">${s.e}${s.n}</button>`).join('');
 }
 
 function useSup(idx) {
@@ -402,4 +413,3 @@ function remoteAct(d) {
 </script>
 </body>
 </html>
-
