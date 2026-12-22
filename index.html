@@ -366,7 +366,7 @@ function tab(id){
   document.getElementById(id).classList.add('active');
   if(id==='d-sec')renderDex('ALL');
   if(id==='deck-sec')renderDeckTab();
-  if(id==='b-sec'&&!myT.length&&!pvp)startAI();
+  if(id==='b-sec'&&!pvp)startAI();
   if(id==='q-sec')nextQuiz();
 }
 function cHTML(c,hp=null,st=null,clk=false){
@@ -439,7 +439,24 @@ function useSup(idx){
   else if(nf===-1){coin+=150;save();document.getElementById('log').innerText=msg+'\n🏆AIに勝利！150G！';turn=false;return renderB();}
   document.getElementById('log').innerText=msg;renderB();
 }
-  function swap(i){if(!turn||i===mI||myT[i].hp2<=0)return;mI=i;let msg=`🔄${myT[mI].n}に交代！`;document.getElementById('log').innerText=msg;if(pvp)conn.send({t:'act',k:'swap',i,log:msg});renderB();}
+  function swap(i){
+  if(!turn||i===mI||myT[i].hp2<=0)return;
+  mI=i;supUsed=false;dmgBuff=0;
+  let l=`🔄${myT[mI].n}に交代した！（1ターン消費）\n`;
+  if(pvp){
+    conn.send({t:'act',k:'swap',i,l});
+    turn=false;document.getElementById('log').innerText=l+'相手待ち...';
+    return renderB();
+  }
+  let m=myT[mI],af=foeT[fI];
+  if(af.st2<15){af.st2=Math.min(af.maxSt,af.st2+20);l+=`◀AIの${af.n}は貯める(ST+20)\n`;}
+  else{let u2=af.st2>=35,fb=(WEAK[af.t]===m.t)?20:0,ad=(u2?af.d2:af.d1)+fb;af.st2-=u2?35:15;m.hp2=Math.max(0,m.hp2-ad);l+=`◀AIの${af.n}の「${u2?af.m2:af.m1}」!${ad}ダメ!\n`;}
+  let nm=myT.findIndex(c=>c.hp2>0);
+  if(m.hp2===0){if(nm===-1){coin+=30;save();document.getElementById('log').innerText=l+'😢全滅…30G！';turn=false;return renderB();}mI=nm;}
+  document.getElementById('log').innerText=l;renderB();
+}
+function act(k){
+
 function act(k){
   if(!turn)return;let m=myT[mI],f=foeT[fI],l='';supUsed=false;
   if(k==='rest'){m.st2=Math.min(m.maxSt,m.st2+20);dmgBuff=0;l+=`😮‍💨${m.n}は貯める(ST+20→${m.st2}/${m.maxSt})\n`;}
