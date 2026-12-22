@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ほにゅうるいポケット図鑑 Ver.8</title>
+<title>ほにゅうるいポケット図鑑 Ver.9</title>
 <script src="https://unpkg.com"></script>
 <style>
   body { font-family: 'Helvetica Neue', Arial, sans-serif; background: #162419; color: #fff; text-align: center; margin: 0; padding: 12px; }
@@ -43,22 +43,20 @@
 </style>
 </head>
 <body>
-  <h1>🐾 ほにゅうるいポケット図鑑 Ver.8 🐾</h1>
+  <h1>🐾 ほにゅうるいポケット図鑑 Ver.9 🐾</h1>
   <div class="bar">
     💰 <span id="coin">300</span> G ｜ ID: <span id="my-id" style="color:#4dd0e1;">発行中...</span>
     <button onclick="resetAll()" style="background:#c62828;padding:3px 7px;font-size:10px;margin-left:6px;box-shadow:none;">初期化</button>
   </div>
   <div>
-
-        <button onclick="tab('p-sec')">📦 ガチャ</button>
+    <button onclick="tab('p-sec')">📦 ガチャ</button>
     <button onclick="tab('d-sec')">📖 図鑑(<span id="cnt">0</span>/<span id="tot">36</span>)</button>
-    <button onclick="tab('deck-sec')" style="background:#6a1b9a;">🃏 デッキ編成</button>
-   
+    <button onclick="tab('deck-sec')" style="background:#6a1b9a;box-shadow:0 3px 0 #4a148c;">🃏 デッキ編成</button>
     <button onclick="tab('b-sec')">⚔️ バトル</button>
-    <button onclick="tab('q-sec')" style="background:#f57f17;">🎓 生態クイズ</button>
-    <button onclick="tab('m-sec')" style="background:#0277bd;">📡 友達対戦</button>
+    <button onclick="tab('q-sec')" style="background:#f57f17;box-shadow:0 3px 0 #e65100;">🎓 生態クイズ</button>
+    <button onclick="tab('m-sec')" style="background:#0277bd;box-shadow:0 3px 0 #01579b;">📡 友達対戦</button>
   </div>
-
+  <!-- ガチャ画面 -->
   <div id="p-sec" class="sec active">
     <p>4種類の弾から選んでガチャ！（1回 100G / 伝説排出率 1%）</p>
     <div class="packs">
@@ -70,8 +68,9 @@
     <div id="p-res" class="grid"></div>
   </div>
 
+  <!-- 図鑑画面 -->
   <div id="d-sec" class="sec">
-    <p>タップで生態＆スタミナ表示（<strong>3匹までデッキ編成</strong>：★マーク）</p>
+    <p>カードをタップすると詳しい生態・分類・有利属性が見られます！</p>
     <div>
       <button class="f-btn" onclick="renderDex('ALL')">すべて</button>
       <button class="f-btn" onclick="renderDex('OWN')">所持のみ</button>
@@ -87,8 +86,7 @@
     <div id="info" class="box" style="display:none;">
       <h3 id="i-name" style="margin:0 0 4px;color:#ffd700;"></h3>
       <div id="i-tag" style="font-size:11px;color:#a5d6a7;margin-bottom:4px;"></div>
-      <p id="i-desc" style="font-size:12px;margin:4px 0 8px;line-height:1.5;"></p>
-      <button onclick="toggleDeck()">✅ デッキに入れる / 外す</button>
+      <p id="i-desc" style="font-size:12px;margin:4px 0 0;line-height:1.5;"></p>
     </div>
     <h3 style="color:#a8e6cf;margin:10px 0 4px;font-size:14px;">🐾 ほにゅうるい図鑑</h3>
     <div id="d-grid" class="grid"></div>
@@ -96,15 +94,26 @@
     <div id="s-grid" class="grid"></div>
   </div>
 
-  <div id="b-sec" class="sec">
-      <!-- 専用デッキ編成画面 -->
+  <!-- 専用デッキ編成画面 -->
   <div id="deck-sec" class="sec">
-    ...（貼り付けたデッキ編成のコード）...
+    <div class="box">
+      <h3 style="margin:0 0 6px;color:#ffd700;">🐾 バトルチーム編成（3匹まで・左が先発）</h3>
+      <div id="my-deck-slots" class="grid" style="min-height:100px;background:#142216;padding:8px;border-radius:8px;"></div>
+      <div style="text-align:center;margin-top:6px;">
+        <button onclick="deck=[];save();renderDeckTab();" style="background:#c62828;font-size:11px;box-shadow:none;">🗑️ チームを空にする</button>
+      </div>
+    </div>
+    <div class="box">
+      <h3 style="margin:0 0 6px;color:#ff80ab;">🃏 サポートデッキ編成（3枚までバトルに持参）</h3>
+      <div id="my-sup-slots" class="grid" style="min-height:80px;background:#142216;padding:8px;border-radius:8px;"></div>
+    </div>
+    <h3 style="color:#a8e6cf;margin:12px 0 4px;font-size:14px;">👇 タップしてデッキに追加（所持動物一覧）</h3>
+    <div id="deck-pool-animals" class="grid"></div>
+    <h3 style="color:#ff80ab;margin:14px 0 4px;font-size:14px;">👇 タップしてサポートに追加（所持サポート一覧）</h3>
+    <div id="deck-pool-sups" class="grid"></div>
   </div>
-
+  <!-- バトル画面 -->
   <div id="b-sec" class="sec">
-    ...（もともとあったバトル画面のコード）...
-
     <div class="box" style="text-align:center;">
       <div id="mode-lbl" style="color:#ffd700;font-weight:bold;margin-bottom:4px;">【AI対戦モード】</div>
       <div style="font-size:11px;color:#a5d6a7;margin-bottom:6px;">相性(+20ダメージ): 🌱陸＞💧水 ＞ 🔥肉 ＞ 🌱陸 ／ 🌪️空＞🌱陸</div>
@@ -132,6 +141,7 @@
     </div>
   </div>
 
+  <!-- 学習クイズ画面 -->
   <div id="q-sec" class="sec">
     <div class="box">
       <h3 style="margin-top:0;color:#ffd700;">🎓 ほにゅうるい生態クイズ（正解で +50 G！）</h3>
@@ -142,6 +152,7 @@
     </div>
   </div>
 
+  <!-- リアルタイム友達対戦 -->
   <div id="m-sec" class="sec">
     <div class="box">
       <h3 style="margin-top:0;color:#4dd0e1;">📡 リアルタイム通信対戦</h3>
@@ -152,9 +163,9 @@
       <p id="c-stat" style="font-size:12px;color:#ffcc80;margin-top:8px;"></p>
     </div>
   </div>
+
 <script>
 const CARDS = [
-  // 第1弾：森と水辺
   {id:1,v:1,t:"肉",n:"アカギツネ",e:"🦊",hp:70,st:55,r:"N",o:"ネコ目",h:"森林",m1:"かみつく",d1:20,m2:"ゆきみみ急襲",d2:45,sp:"",d:"雪の下のネズミの足音も聞き分けてジャンプして捕まえます。"},
   {id:2,v:1,t:"水",n:"カピバラ",e:"🦫",hp:90,st:65,r:"N",o:"ネズミ目",h:"水辺",m1:"たいあたり",d1:15,m2:"おんせん癒やし",d2:20,sp:"heal30",d:"世界最大のネズミの仲間。水中に5分以上もぐれます。"},
   {id:3,v:1,t:"空",n:"オオコウモリ",e:"🦇",hp:65,st:50,r:"N",o:"コウモリ目",h:"森林",m1:"はばたく",d1:20,m2:"ちょうおんぱ",d2:35,sp:"drain15",d:"哺乳類で唯一空を飛べる仲間。指の間の膜で飛びます。"},
@@ -163,8 +174,6 @@ const CARDS = [
   {id:6,v:1,t:"水",n:"ラッコ",e:"🦦",hp:95,st:65,r:"SR",o:"ネコ目",h:"北の海",m1:"しっぽ打ち",d1:25,m2:"マイ石スマッシュ",d2:55,sp:"",d:"お腹の上で石を使って貝を割る道具を使う動物です。"},
   {id:7,v:1,t:"陸",n:"パンダ",e:"🐼",hp:120,st:70,r:"SSR",o:"ネコ目",h:"竹林",m1:"のしかかり",d1:30,m2:"ささのは宴会",d2:40,sp:"heal40",d:"クマ科ですが主食は竹。竹をつかむ第6の指があります。"},
   {id:8,v:1,t:"陸",n:"ゴリラ",e:"🦍",hp:140,st:80,r:"SSR",o:"サル目",h:"密林",m1:"アームパンチ",d1:35,m2:"ドラミング連打",d2:70,sp:"",d:"握力400kg以上の力持ちですが、性格はとても優しいです。"},
-
-  // 第2弾：サバンナと海
   {id:9,v:2,t:"陸",n:"ミーアキャット",e:"🦦",hp:65,st:55,r:"N",o:"ネコ目",h:"砂漠",m1:"すなかけ",d1:20,m2:"みはり番の号令",d2:35,sp:"heal20",d:"後ろ足で立ち上がり、仲間を守るために見張りをします。"},
   {id:10,v:2,t:"陸",n:"カンガルー",e:"🦘",hp:90,st:70,r:"N",o:"双前歯目",h:"草原",m1:"パンチ",d1:25,m2:"しっぽ二段蹴り",d2:50,sp:"",d:"太いしっぽで体を支え、両後ろ足で強烈なキックを放ちます。"},
   {id:11,v:2,t:"陸",n:"シマウマ",e:"🦓",hp:85,st:75,r:"N",o:"ウマ目",h:"サバンナ",m1:"うしろ蹴り",d1:25,m2:"しましま幻惑",d2:40,sp:"heal15",d:"しま模様は群れで動いたときに肉食獣の目をくらませます。"},
@@ -173,8 +182,6 @@ const CARDS = [
   {id:14,v:2,t:"水",n:"イルカ",e:"🐬",hp:105,st:80,r:"SR",o:"クジラ偶蹄目",h:"海",m1:"アクアタックル",d1:25,m2:"エコロケーション",d2:50,sp:"drain20",d:"頭の上の鼻で呼吸し、音のはね返りで周りを見ます。"},
   {id:15,v:2,t:"陸",n:"アフリカゾウ",e:"🐘",hp:150,st:95,r:"SSR",o:"ゾウ目",h:"サバンナ",m1:"ながいはな打ち",d1:35,m2:"だいちの怒り",d2:75,sp:"",d:"陸上最大の哺乳類。鼻には約4万本の筋肉があり圧倒的スタミナを誇ります。"},
   {id:16,v:2,t:"水",n:"シロナガスクジラ",e:"🐋",hp:170,st:100,r:"SSR",o:"クジラ偶蹄目",h:"外洋",m1:"しおふき",d1:30,m2:"30mメガプレス",d2:80,sp:"",d:"地球史上最大の動物。主食は小さなオキアミで、広大な海を回遊します。"},
-
-  // 第3弾：猛獣と珍獣
   {id:17,v:3,t:"陸",n:"ナマケモノ",e:"🦥",hp:85,st:40,r:"N",o:"有毛目",h:"熱帯雨林",m1:"スローパンチ",d1:15,m2:"省エネ睡眠",d2:10,sp:"heal45",d:"1日の大半を木の上で眠って過ごし、代謝が極めて低い動物です。"},
   {id:18,v:3,t:"陸",n:"オオアリクイ",e:"🐜",hp:80,st:60,r:"N",o:"有毛目",h:"南米草原",m1:"ツメひっかき",d1:25,m2:"60cmロング舌",d2:45,sp:"",d:"歯がなく、長さ60cmにもなる粘着質の舌で1日に3万匹のアリを食べます。"},
   {id:19,v:3,t:"陸",n:"アズマモグラ",e:"🕳️",hp:65,st:45,r:"N",o:"真無盲腸目",h:"地中",m1:"どろかけ",d1:20,m2:"地中トンネル",d2:40,sp:"",d:"シャベルのような大きな前足で土を掘り、地中でミミズなどを食べます。"},
@@ -183,8 +190,6 @@ const CARDS = [
   {id:22,v:3,t:"陸",n:"シロサイ",e:"🦏",hp:130,st:80,r:"SR",o:"ウマ目",h:"サバンナ",m1:"じひびき",d1:25,m2:"ヘビーホーン突進",d2:65,sp:"",d:"立派なツノは骨ではなく、人間の爪や髪と同じケラチンでできています。"},
   {id:23,v:3,t:"肉",n:"ライオン",e:"🦁",hp:140,st:60,r:"SSR",o:"ネコ目",h:"サバンナ",m1:"王者のキバ",d1:35,m2:"百獣の咆哮",d2:75,sp:"",d:"ネコ科で唯一「プライド」と呼ばれる群れを作って生活する百獣の王です。"},
   {id:24,v:3,t:"肉",n:"アムールトラ",e:"🐯",hp:145,st:65,r:"SSR",o:"ネコ目",h:"寒冷林",m1:"もうこツメ",d1:35,m2:"密林の奇襲撃",d2:80,sp:"",d:"ネコ科最大の猛獣。しま模様は毛だけでなく皮膚にも同じ模様があります。"},
-
-  // 第4弾：極地と夜行性
   {id:25,v:4,t:"陸",n:"トナカイ",e:"🦌",hp:85,st:80,r:"N",o:"クジラ偶蹄目",h:"ツンドラ",m1:"つのアタック",d1:20,m2:"雪原ダッシュ",d2:45,sp:"",d:"シカの仲間で唯一、オスだけでなくメスにも立派なツノが生えます。"},
   {id:26,v:4,t:"陸",n:"ジャコウウシ",e:"🐂",hp:105,st:85,r:"N",o:"クジラ偶蹄目",h:"北極圏",m1:"けがわガード",d1:20,m2:"円陣ディフェンス",d2:35,sp:"heal25",d:"長い毛皮で極寒に耐え、敵が来ると子どもを真ん中にして円陣を組みます。"},
   {id:27,v:4,t:"空",n:"フクロモモンガ",e:"🐿️",hp:65,st:50,r:"N",o:"双前歯目",h:"豪州の森",m1:"きのぼり",d1:20,m2:"ムササビ滑空",d2:40,sp:"",d:"手足の間の飛膜を広げて、木から木へ50m以上も滑空する有袋類です。"},
@@ -193,13 +198,12 @@ const CARDS = [
   {id:30,v:4,t:"肉",n:"タイリクオオカミ",e:"🐺",hp:105,st:90,r:"SR",o:"ネコ目",h:"北半球の森",m1:"かみくだく",d1:30,m2:"遠吠えの連係",d2:60,sp:"",d:"高度な社会性を持ち、遠吠えで数km離れた仲間と連絡を取り合います。"},
   {id:31,v:4,t:"肉",n:"クズリ",e:"🦡",hp:130,st:85,r:"SSR",o:"ネコ目",h:"亜寒帯林",m1:"鋼のキバ",d1:35,m2:"不屈の猛攻",d2:70,sp:"drain20",d:"イタチ科最大の猛獣。クマやオオカミからも獲物を奪うほどの度胸を持ちます。"},
   {id:32,v:4,t:"水",n:"イッカク",e:"🦄",hp:155,st:85,r:"SSR",o:"クジラ偶蹄目",h:"北極海",m1:"うずしお",d1:35,m2:"3mスピア突撃",d2:80,sp:"",d:"「海のユニコーン」と呼ばれるクジラの仲間。長いツノは実は前歯が伸びたものです。"},
-
-  // 各弾の「伝説（LEGEND）」枠（排出率1%）
   {id:33,v:1,t:"水",n:"シャチ",e:"🐬",hp:180,st:100,r:"伝説",o:"クジラ偶蹄目",h:"世界中の海",m1:"ウェーブタックル",d1:40,m2:"オーシャンハンティング",d2:90,sp:"",d:"【伝説】海の生態系の頂点に立つハンター。群れで協力しホホジロザメやクジラさえも狩る知能を持ちます。"},
   {id:34,v:2,t:"肉",n:"ヒグマ",e:"🐻",hp:185,st:95,r:"伝説",o:"ネコ目",h:"北方の森",m1:"ヘビーナックル",d1:45,m2:"べアークロー嵐",d2:95,sp:"",d:"【伝説】陸上最強クラスの猛獣。巨体ながら時速50km以上で走り、一撃で牛を倒すほどの怪力を誇ります。"},
   {id:35,v:3,t:"陸",n:"ケナガマンモス",e:"🦣",hp:200,st:100,r:"伝説",o:"ゾウ目",h:"氷河期の大地",m1:"ビッグタスク",d1:45,m2:"アイスエイジ突進",d2:95,sp:"",d:"【伝説】約1万年前まで氷河期の地球に生きていた巨大なゾウの仲間。長い体毛と分厚い脂肪で極寒に耐えました。"},
   {id:36,v:4,t:"肉",n:"スミロドン",e:"🐅",hp:175,st:90,r:"伝説",o:"ネコ目",h:"氷河期の草原",m1:"シャドウクロー",d1:45,m2:"サーベルファング",d2:105,sp:"drain25",d:"【伝説】20cmを超える巨大な犬歯（キバ）を持っていた伝説のサーベルタイガー。大型の草食獣を狩っていました。"}
 ];
+
 const SUPPORTS = [
   {id:101,n:"栄養フルーツ",e:"🍎",eff:"heal",val:40,d:"バトル場の動物のHPを40回復。"},
   {id:102,n:"スタミナドリンク",e:"⚡",eff:"st",val:25,d:"バトル場の動物のスタミナを+25回復。"},
@@ -222,6 +226,7 @@ let coin = (rawCoin === null || isNaN(Number(rawCoin))) ? 300 : Number(rawCoin);
 let col = JSON.parse(localStorage.getItem('v5_col') || '{}');
 let deck = JSON.parse(localStorage.getItem('v5_deck') || '[]');
 let supCol = JSON.parse(localStorage.getItem('v5_sup') || '{"101":2,"102":2}');
+let supDeck = JSON.parse(localStorage.getItem('v5_supDeck') || '[101, 102, 103]');
 
 let view = null, myT = [], foeT = [], mI = 0, fI = 0, pvp = false, turn = true, conn = null;
 let supHand = [], supUsed = false, dmgBuff = 0, qAns = null;
@@ -232,6 +237,7 @@ function save() {
   localStorage.setItem('v5_col', JSON.stringify(col));
   localStorage.setItem('v5_deck', JSON.stringify(deck));
   localStorage.setItem('v5_sup', JSON.stringify(supCol));
+  localStorage.setItem('v5_supDeck', JSON.stringify(supDeck));
   document.getElementById('coin').innerText = coin;
   document.getElementById('cnt').innerText = Object.keys(col).length;
   document.getElementById('tot').innerText = CARDS.length;
@@ -241,6 +247,7 @@ function resetAll() {
   if(!confirm('セーブデータを初期状態（300G）に戻しますか？')) return;
   localStorage.removeItem('v5_coin'); localStorage.removeItem('v5_col');
   localStorage.removeItem('v5_deck'); localStorage.removeItem('v5_sup');
+  localStorage.removeItem('v5_supDeck');
   location.reload();
 }
 
@@ -267,7 +274,6 @@ try {
   document.getElementById('my-id').innerText = uid;
   document.getElementById('my-id-box').innerText = uid;
 }
-
 function connFriend() {
   const t = document.getElementById('peer-in').value.trim();
   if(!t || !deck.length) return alert('相手のID入力とデッキ編成が必要です');
@@ -301,6 +307,7 @@ function tab(id) {
   document.querySelectorAll('.sec').forEach(e => e.classList.remove('active'));
   document.getElementById(id).classList.add('active');
   if(id === 'd-sec') renderDex('ALL');
+  if(id === 'deck-sec') renderDeckTab();
   if(id === 'b-sec' && !myT.length && !pvp) startAI();
   if(id === 'q-sec') nextQuiz();
 }
@@ -363,25 +370,55 @@ function sInfo(id) {
   document.getElementById('info').style.display = 'block';
 }
 
-function toggleDeck() {
-  if(!view) return;
-  if(deck.includes(view.id)) deck = deck.filter(i => i !== view.id);
-  else {
-    if(deck.length >= 3) return alert('デッキは3匹までです！');
-    deck.push(view.id);
-  }
-  save(); renderDex('ALL');
+function renderDeckTab() {
+  save();
+  const dSlots = document.getElementById('my-deck-slots');
+  dSlots.innerHTML = deck.length ? deck.map((id, idx) => {
+    let c = CARDS.find(x => x.id === id);
+    return `<div style="text-align:center;">
+      <div style="font-size:11px;color:#ffd700;font-weight:bold;">${idx===0?'★先発':'控え'+idx}</div>
+      ${cHTML(c)}
+      <button onclick="moveFirst(${idx})" style="font-size:10px;padding:4px 6px;" ${idx===0?'disabled':''}>先発にする</button>
+      <button onclick="removeDeck(${idx})" style="background:#c62828;font-size:10px;padding:4px 6px;box-shadow:none;">外す</button>
+    </div>`;
+  }).join('') : '<p style="color:#888;font-size:12px;">下の所持リストから3匹選んでね！</p>';
+
+  const sSlots = document.getElementById('my-sup-slots');
+  sSlots.innerHTML = supDeck.length ? supDeck.map((id, idx) => {
+    let s = SUPPORTS.find(x => x.id === id);
+    return `<div class="card SUP" style="height:170px;cursor:pointer;" onclick="supDeck.splice(${idx},1);renderDeckTab();">
+      <div class="top"><span>セット中</span><span style="color:#ff80ab">外す</span></div>
+      <div class="emoji">${s.e}</div><div class="name">${s.n}</div><div class="moves">${s.d}</div></div>`;
+  }).join('') : '<p style="color:#888;font-size:12px;">下からサポートカードを3枚まで選べるよ！</p>';
+
+  const pAni = document.getElementById('deck-pool-animals');
+  pAni.innerHTML = CARDS.filter(c => col[c.id] > 0).map(c => {
+    let inD = deck.includes(c.id);
+    return `<div onclick="addDeck(${c.id})" style="cursor:pointer;opacity:${inD?0.5:1};">${cHTML(c)}</div>`;
+  }).join('');
+
+  const pSup = document.getElementById('deck-pool-sups');
+  pSup.innerHTML = SUPPORTS.filter(s => (supCol[s.id] || 0) > 0).map(s => {
+    return `<div class="card SUP" style="height:170px;cursor:pointer;" onclick="addSupDeck(${s.id})">
+      <div class="top"><span>サポート</span><span>所持:${supCol[s.id]}</span></div>
+      <div class="emoji">${s.e}</div><div class="name">${s.n}</div><div class="moves">${s.d}</div></div>`;
+  }).join('');
+}
+
+function addDeck(id) {
+  if(deck.includes(id)) return alert('すでにチームに入っています！');
+  if(deck.length >= 3) return alert('チームは3匹までです！上の「外す」を押してから追加してね。');
+  deck.push(id); renderDeckTab();
+}
+function removeDeck(idx) { deck.splice(idx, 1); renderDeckTab(); }
+function moveFirst(idx) { let item = deck.splice(idx, 1)[0]; deck.unshift(item); renderDeckTab(); }
+function addSupDeck(id) {
+  if(supDeck.length >= 3) return alert('サポートは3枚までです！上のカードをタップして外してから選んでね。');
+  supDeck.push(id); renderDeckTab();
 }
 
 function initSupHand() {
-  supHand = [];
-  let pool = [];
-  SUPPORTS.forEach(s => {
-    let count = supCol[s.id] || 0;
-    for(let i = 0; i < Math.min(count, 2); i++) pool.push({...s});
-  });
-  pool.sort(() => Math.random() - 0.5);
-  supHand = pool.slice(0, 4);
+  supHand = supDeck.map(id => ({...SUPPORTS.find(s => s.id === id)})).filter(Boolean);
   supUsed = false; dmgBuff = 0;
 }
 
@@ -390,12 +427,13 @@ function startAI() {
   document.getElementById('mode-lbl').innerText = '【AI対戦モード】';
   if(!deck.length) return document.getElementById('log').innerText = '先にガチャを引いてね！';
   myT = deck.map(id => { let c = CARDS.find(x=>x.id===id); return {...c, maxHp: c.hp, hp2: c.hp, maxSt: c.st, st2: c.st}; });
-  foeT = [1, 2, 3].map(() => { let c = CARDS[Math.floor(Math.random()*CARDS.length)]; return {...c, maxHp: c.hp, hp2: c.hp, maxSt: c.st, st2: c.st}; });
+  foeT = [0, 1, 2].map(() => { let c = CARDS[Math.floor(Math.random()*CARDS.length)]; return {...c, maxHp: c.hp, hp2: c.hp, maxSt: c.st, st2: c.st}; });
   mI = 0; fI = 0;
   initSupHand();
   renderB();
   document.getElementById('log').innerText = 'AIと3vs3バトル開始！スタミナ(ST)を管理して戦おう！';
 }
+
 function renderB() {
   if(!myT.length || !foeT.length) return;
   const m = myT[mI], f = foeT[fI];
@@ -605,71 +643,6 @@ function ansQuiz(id) {
   }
   qAns = null;
 }
-  let supDeck = JSON.parse(localStorage.getItem('v5_supDeck') || '[101, 102, 103]');
-
-const origTab = tab;
-tab = function(id) {
-  origTab(id);
-  if(id === 'deck-sec') renderDeckTab();
-};
-
-function renderDeckTab() {
-  localStorage.setItem('v5_supDeck', JSON.stringify(supDeck));
-  // 現在の動物デッキ（先発・控え）
-  const dSlots = document.getElementById('my-deck-slots');
-  dSlots.innerHTML = deck.length ? deck.map((id, idx) => {
-    let c = CARDS.find(x => x.id === id);
-    return `<div style="text-align:center;">
-      <div style="font-size:11px;color:#ffd700;font-weight:bold;">${idx===0?'★先発':'控え'+idx}</div>
-      ${cHTML(c)}
-      <button onclick="moveFirst(${idx})" style="font-size:10px;padding:4px 6px;" ${idx===0?'disabled':''}>先発にする</button>
-      <button onclick="removeDeck(${idx})" style="background:#c62828;font-size:10px;padding:4px 6px;box-shadow:none;">外す</button>
-    </div>`;
-  }).join('') : '<p style="color:#888;font-size:12px;">下の所持リストから3匹選んでね！</p>';
-
-  // 現在のサポートデッキ
-  const sSlots = document.getElementById('my-sup-slots');
-  sSlots.innerHTML = supDeck.length ? supDeck.map((id, idx) => {
-    let s = SUPPORTS.find(x => x.id === id);
-    return `<div class="card SUP" style="height:170px;" onclick="supDeck.splice(${idx},1);renderDeckTab();">
-      <div class="top"><span>セット中</span><span style="color:#ff80ab">タップで外す</span></div>
-      <div class="emoji">${s.e}</div><div class="name">${s.n}</div><div class="moves">${s.d}</div></div>`;
-  }).join('') : '<p style="color:#888;font-size:12px;">下からサポートカードを3枚まで選べるよ！</p>';
-
-  // 所持動物プール
-  const pAni = document.getElementById('deck-pool-animals');
-  pAni.innerHTML = CARDS.filter(c => col[c.id] > 0).map(c => {
-    let inD = deck.includes(c.id);
-    return `<div onclick="addDeck(${c.id})" style="cursor:pointer;opacity:${inD?0.5:1};">${cHTML(c)}</div>`;
-  }).join('');
-
-  // 所持サポートプール
-  const pSup = document.getElementById('deck-pool-sups');
-  pSup.innerHTML = SUPPORTS.filter(s => (supCol[s.id] || 0) > 0).map(s => {
-    return `<div class="card SUP" style="height:170px;cursor:pointer;" onclick="addSupDeck(${s.id})">
-      <div class="top"><span>サポート</span><span>所持:${supCol[s.id]}</span></div>
-      <div class="emoji">${s.e}</div><div class="name">${s.n}</div><div class="moves">${s.d}</div></div>`;
-  }).join('');
-}
-
-function addDeck(id) {
-  if(deck.includes(id)) return alert('すでにチームに入っています！');
-  if(deck.length >= 3) return alert('チームは3匹までです！上の「外す」を押してから追加してね。');
-  deck.push(id); save(); renderDeckTab();
-}
-function removeDeck(idx) { deck.splice(idx, 1); save(); renderDeckTab(); }
-function moveFirst(idx) { let item = deck.splice(idx, 1)[0]; deck.unshift(item); save(); renderDeckTab(); }
-function addSupDeck(id) {
-  if(supDeck.length >= 3) return alert('サポートは3枚までです！上のカードをタップして外してから選んでね。');
-  supDeck.push(id); renderDeckTab();
-}
-
-// バトル開始時に編成したサポートデッキを読み込むように上書き
-initSupHand = function() {
-  supHand = supDeck.map(id => ({...SUPPORTS.find(s => s.id === id)})).filter(Boolean);
-  supUsed = false; dmgBuff = 0;
-};
-
 </script>
 </body>
 </html>
