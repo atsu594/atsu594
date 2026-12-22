@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ほにゅうるいポケット図鑑 Ver.9</title>
+<title>ほにゅうるいポケット図鑑 Ver.10</title>
 <script src="https://unpkg.com"></script>
 <style>
   body { font-family: 'Helvetica Neue', Arial, sans-serif; background: #162419; color: #fff; text-align: center; margin: 0; padding: 12px; }
@@ -15,7 +15,7 @@
   .sec { display: none; max-width: 780px; margin: 0 auto; }
   .active { display: block; }
   .packs { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; margin: 12px 0; }
-  .pack { width: 135px; height: 175px; border: 3px solid #fff; border-radius: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; font-weight: bold; cursor: pointer; padding: 6px; font-size: 13px; }
+  .pack { width: 135px; height: 170px; border: 3px solid #fff; border-radius: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; font-weight: bold; cursor: pointer; padding: 6px; font-size: 13px; }
   .p1 { background: linear-gradient(135deg, #66bb6a, #2e7d32); }
   .p2 { background: linear-gradient(135deg, #ffa726, #e65100); }
   .p3 { background: linear-gradient(135deg, #ef5350, #b71c1c); }
@@ -43,11 +43,22 @@
 </style>
 </head>
 <body>
-  <h1>🐾 ほにゅうるいポケット図鑑 Ver.9 🐾</h1>
+  <h1>🐾 ほにゅうるいポケット図鑑 Ver.10 🐾</h1>
   <div class="bar">
     💰 <span id="coin">300</span> G ｜ ID: <span id="my-id" style="color:#4dd0e1;">発行中...</span>
     <button onclick="resetAll()" style="background:#c62828;padding:3px 7px;font-size:10px;margin-left:6px;box-shadow:none;">初期化</button>
+    <button onclick="openAdminPrompt()" style="background:#455a64;padding:3px 7px;font-size:10px;margin-left:4px;box-shadow:none;">🔑 権限</button>
   </div>
+
+  <!-- 管理者・副管理者パネル -->
+  <div id="admin-panel" class="box" style="display:none;max-width:760px;margin:8px auto;border-color:#ffd700;background:#2a220e;">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <strong id="admin-rank-title" style="color:#ffd700;font-size:14px;">👑 管理者パネル</strong>
+      <button onclick="document.getElementById('admin-panel').style.display='none'" style="background:#555;padding:2px 8px;font-size:11px;box-shadow:none;">閉じる</button>
+    </div>
+    <div id="admin-btns" style="margin-top:8px;"></div>
+  </div>
+
   <div>
     <button onclick="tab('p-sec')">📦 ガチャ</button>
     <button onclick="tab('d-sec')">📖 図鑑(<span id="cnt">0</span>/<span id="tot">36</span>)</button>
@@ -56,18 +67,30 @@
     <button onclick="tab('q-sec')" style="background:#f57f17;box-shadow:0 3px 0 #e65100;">🎓 生態クイズ</button>
     <button onclick="tab('m-sec')" style="background:#0277bd;box-shadow:0 3px 0 #01579b;">📡 友達対戦</button>
   </div>
+
   <!-- ガチャ画面 -->
   <div id="p-sec" class="sec active">
-    <p>4種類の弾から選んでガチャ！（1回 100G / 伝説排出率 1%）</p>
+    <p>弾を選んでガチャ！（単発 100G / 10連 1000G・伝説排出率 1%）</p>
     <div class="packs">
-      <div class="pack p1" onclick="openPack(1)"><div style="font-size:26px;">🌲</div>第1弾<br>森と水辺<br><span style="color:#ffd700;font-size:11px;margin-top:4px;">[100G]</span></div>
-      <div class="pack p2" onclick="openPack(2)"><div style="font-size:26px;">🦁</div>第2弾<br>サバンナと海<br><span style="color:#ffd700;font-size:11px;margin-top:4px;">[100G]</span></div>
-      <div class="pack p3" onclick="openPack(3)"><div style="font-size:26px;">🐯</div>第3弾<br>猛獣と珍獣<br><span style="color:#ffd700;font-size:11px;margin-top:4px;">[100G]</span></div>
-      <div class="pack p4" onclick="openPack(4)"><div style="font-size:26px;">❄️</div>第4弾<br>極地と夜行性<br><span style="color:#ffd700;font-size:11px;margin-top:4px;">[100G]</span></div>
+      <div>
+        <div class="pack p1" onclick="openPack(1, 1)"><div style="font-size:26px;">🌲</div>第1弾<br>森と水辺<br><span style="color:#ffd700;font-size:11px;margin-top:4px;">[単発 100G]</span></div>
+        <button onclick="openPack(1, 10)" style="background:#e65100;width:135px;margin-top:4px;">🔥 10連 (1000G)</button>
+      </div>
+      <div>
+        <div class="pack p2" onclick="openPack(2, 1)"><div style="font-size:26px;">🦁</div>第2弾<br>サバンナと海<br><span style="color:#ffd700;font-size:11px;margin-top:4px;">[単発 100G]</span></div>
+        <button onclick="openPack(2, 10)" style="background:#e65100;width:135px;margin-top:4px;">🔥 10連 (1000G)</button>
+      </div>
+      <div>
+        <div class="pack p3" onclick="openPack(3, 1)"><div style="font-size:26px;">🐯</div>第3弾<br>猛獣と珍獣<br><span style="color:#ffd700;font-size:11px;margin-top:4px;">[単発 100G]</span></div>
+        <button onclick="openPack(3, 10)" style="background:#e65100;width:135px;margin-top:4px;">🔥 10連 (1000G)</button>
+      </div>
+      <div>
+        <div class="pack p4" onclick="openPack(4, 1)"><div style="font-size:26px;">❄️</div>第4弾<br>極地と夜行性<br><span style="color:#ffd700;font-size:11px;margin-top:4px;">[単発 100G]</span></div>
+        <button onclick="openPack(4, 10)" style="background:#e65100;width:135px;margin-top:4px;">🔥 10連 (1000G)</button>
+      </div>
     </div>
     <div id="p-res" class="grid"></div>
   </div>
-
   <!-- 図鑑画面 -->
   <div id="d-sec" class="sec">
     <p>カードをタップすると詳しい生態・分類・有利属性が見られます！</p>
@@ -112,6 +135,7 @@
     <h3 style="color:#ff80ab;margin:14px 0 4px;font-size:14px;">👇 タップしてサポートに追加（所持サポート一覧）</h3>
     <div id="deck-pool-sups" class="grid"></div>
   </div>
+
   <!-- バトル画面 -->
   <div id="b-sec" class="sec">
     <div class="box" style="text-align:center;">
@@ -163,7 +187,6 @@
       <p id="c-stat" style="font-size:12px;color:#ffcc80;margin-top:8px;"></p>
     </div>
   </div>
-
 <script>
 const CARDS = [
   {id:1,v:1,t:"肉",n:"アカギツネ",e:"🦊",hp:70,st:55,r:"N",o:"ネコ目",h:"森林",m1:"かみつく",d1:20,m2:"ゆきみみ急襲",d2:45,sp:"",d:"雪の下のネズミの足音も聞き分けてジャンプして捕まえます。"},
@@ -203,208 +226,6 @@ const CARDS = [
   {id:35,v:3,t:"陸",n:"ケナガマンモス",e:"🦣",hp:200,st:100,r:"伝説",o:"ゾウ目",h:"氷河期の大地",m1:"ビッグタスク",d1:45,m2:"アイスエイジ突進",d2:95,sp:"",d:"【伝説】約1万年前まで氷河期の地球に生きていた巨大なゾウの仲間。長い体毛と分厚い脂肪で極寒に耐えました。"},
   {id:36,v:4,t:"肉",n:"スミロドン",e:"🐅",hp:175,st:90,r:"伝説",o:"ネコ目",h:"氷河期の草原",m1:"シャドウクロー",d1:45,m2:"サーベルファング",d2:105,sp:"drain25",d:"【伝説】20cmを超える巨大な犬歯（キバ）を持っていた伝説のサーベルタイガー。大型の草食獣を狩っていました。"}
 ];
-
-const SUPPORTS = [
-  {id:101,n:"栄養フルーツ",e:"🍎",eff:"heal",val:40,d:"バトル場の動物のHPを40回復。"},
-  {id:102,n:"スタミナドリンク",e:"⚡",eff:"st",val:25,d:"バトル場の動物のスタミナを+25回復。"},
-  {id:103,n:"観察双眼鏡",e:"🔭",eff:"buff",val:20,d:"このターンの攻撃ダメージ+20。"},
-  {id:104,n:"誘導ホイッスル",e:"📯",eff:"swap",val:0,d:"バトル場とベンチの動物を交代。"},
-  {id:105,n:"進化の秘薬",e:"🧪",eff:"maxheal",val:30,d:"最大HP+30＆HP・スタミナ全回復！"},
-  {id:106,n:"落とし穴トラップ",e:"🕳️",eff:"dmg",val:30,d:"相手のバトル場動物に30ダメージ。"},
-  {id:107,n:"威嚇の咆哮",e:"📢",eff:"drainSt",val:20,d:"相手のスタミナを20減らす。"},
-  {id:108,n:"大地の恵み",e:"🌿",eff:"teamHeal",val:25,d:"味方チーム全員のHPを25回復。"}
-];
-
-const T_ICON = {"陸":"🌱陸", "水":"💧水", "肉":"🔥肉", "空":"🌪️空"};
-const WEAK = {"陸":"水", "水":"肉", "肉":"陸", "空":"陸"};
-
-let uid = localStorage.getItem('v5_uid') || ('zoo-' + Math.floor(1000 + Math.random()*9000));
-localStorage.setItem('v5_uid', uid);
-
-let rawCoin = localStorage.getItem('v5_coin');
-let coin = (rawCoin === null || isNaN(Number(rawCoin))) ? 300 : Number(rawCoin);
-let col = JSON.parse(localStorage.getItem('v5_col') || '{}');
-let deck = JSON.parse(localStorage.getItem('v5_deck') || '[]');
-let supCol = JSON.parse(localStorage.getItem('v5_sup') || '{"101":2,"102":2}');
-let supDeck = JSON.parse(localStorage.getItem('v5_supDeck') || '[101, 102, 103]');
-
-let view = null, myT = [], foeT = [], mI = 0, fI = 0, pvp = false, turn = true, conn = null;
-let supHand = [], supUsed = false, dmgBuff = 0, qAns = null;
-
-function save() {
-  coin = Math.max(0, Number(coin) || 0);
-  localStorage.setItem('v5_coin', String(coin));
-  localStorage.setItem('v5_col', JSON.stringify(col));
-  localStorage.setItem('v5_deck', JSON.stringify(deck));
-  localStorage.setItem('v5_sup', JSON.stringify(supCol));
-  localStorage.setItem('v5_supDeck', JSON.stringify(supDeck));
-  document.getElementById('coin').innerText = coin;
-  document.getElementById('cnt').innerText = Object.keys(col).length;
-  document.getElementById('tot').innerText = CARDS.length;
-}
-
-function resetAll() {
-  if(!confirm('セーブデータを初期状態（300G）に戻しますか？')) return;
-  localStorage.removeItem('v5_coin'); localStorage.removeItem('v5_col');
-  localStorage.removeItem('v5_deck'); localStorage.removeItem('v5_sup');
-  localStorage.removeItem('v5_supDeck');
-  location.reload();
-}
-
-save();
-
-try {
-  const peer = new Peer(uid);
-  peer.on('open', id => {
-    document.getElementById('my-id').innerText = id;
-    document.getElementById('my-id-box').innerText = id;
-  });
-  peer.on('error', () => {
-    document.getElementById('my-id').innerText = uid;
-    document.getElementById('my-id-box').innerText = uid;
-  });
-  peer.on('connection', c => {
-    if(!deck.length) return alert('先にデッキを編成してください！');
-    conn = c; pvp = true; turn = false; setup(); tab('b-sec');
-    document.getElementById('mode-lbl').innerText = '【友達対戦中（後攻）】';
-    document.getElementById('log').innerText = '友達が接続！相手のターン待ち...';
-  });
-  window.myPeer = peer;
-} catch(e) {
-  document.getElementById('my-id').innerText = uid;
-  document.getElementById('my-id-box').innerText = uid;
-}
-function connFriend() {
-  const t = document.getElementById('peer-in').value.trim();
-  if(!t || !deck.length) return alert('相手のID入力とデッキ編成が必要です');
-  if(!window.myPeer) return alert('通信機能が準備できていません');
-  document.getElementById('c-stat').innerText = '接続中...';
-  conn = window.myPeer.connect(t); pvp = true; turn = true; setup();
-}
-
-function setup() {
-  conn.on('open', () => {
-    myT = deck.map(id => { let c = CARDS.find(x=>x.id===id); return {...c, maxHp: c.hp, hp2: c.hp, maxSt: c.st, st2: c.st}; });
-    mI = 0; initSupHand();
-    conn.send({t:'init', team:myT});
-    if(turn) {
-      tab('b-sec');
-      document.getElementById('mode-lbl').innerText = '【友達対戦中（先攻）】';
-      document.getElementById('log').innerText = '接続完了！あなたのターン！';
-    }
-  });
-  conn.on('data', d => {
-    if(d.t === 'init') { foeT = d.team; fI = 0; renderB(); }
-    else if(d.t === 'act') remoteAct(d);
-  });
-  conn.on('close', () => {
-    alert('切断されました'); pvp = false;
-    document.getElementById('mode-lbl').innerText = '【AI対戦モード】';
-  });
-}
-
-function tab(id) {
-  document.querySelectorAll('.sec').forEach(e => e.classList.remove('active'));
-  document.getElementById(id).classList.add('active');
-  if(id === 'd-sec') renderDex('ALL');
-  if(id === 'deck-sec') renderDeckTab();
-  if(id === 'b-sec' && !myT.length && !pvp) startAI();
-  if(id === 'q-sec') nextQuiz();
-}
-
-function cHTML(c, hp = null, st = null, clk = false) {
-  const star = deck.includes(c.id) ? '★' : '';
-  const mHp = c.maxHp || c.hp;
-  const mSt = c.maxSt || c.st;
-  const rClass = c.r === '伝説' ? 'LEG' : c.r;
-  const rLabel = c.r === '伝説' ? '👑伝説' : c.r;
-  return `<div class="card ${rClass}" ${clk ? `onclick="sInfo(${c.id})" style="cursor:pointer"` : ''}>
-    <div class="top"><span>${T_ICON[c.t]} ${star}</span><span style="color:#ffd700">${rLabel}</span></div>
-    <div class="emoji">${c.e}</div><div class="name">${c.n}</div>
-    <div class="moves">・${c.m1}(${c.d1}) [15ST]<br>・${c.m2}(${c.d2}) [35ST]</div>
-    <div class="stats">HP:${hp !== null ? hp + '/' + mHp : mHp} ｜ ST:${st !== null ? st + '/' + mSt : mSt}</div></div>`;
-}
-
-function openPack(v) {
-  if(coin < 100) return alert('コイン不足！バトルやクイズで稼ごう！');
-  coin -= 100;
-  const r = document.getElementById('p-res'); r.innerHTML = '';
-  const vc = CARDS.filter(c => c.v === v);
-  for(let i = 0; i < 2; i++) {
-    let x = Math.random() * 100;
-    let rar = x < 1 ? '伝説' : x < 18 ? 'SSR' : x < 50 ? 'SR' : 'N';
-    let pool = vc.filter(c => c.r === rar);
-    if(!pool.length) pool = vc;
-    let d = pool[Math.floor(Math.random() * pool.length)];
-    col[d.id] = (col[d.id] || 0) + 1;
-    if(deck.length < 3 && !deck.includes(d.id)) deck.push(d.id);
-    r.innerHTML += cHTML(d);
-  }
-  let s = SUPPORTS[Math.floor(Math.random() * SUPPORTS.length)];
-  supCol[s.id] = (supCol[s.id] || 0) + 1;
-  r.innerHTML += `<div class="card SUP"><div class="top"><span>サポート</span><span style="color:#ff80ab">ITEM</span></div><div class="emoji">${s.e}</div><div class="name">${s.n}</div><div class="moves">${s.d}</div><div class="stats">所持:${supCol[s.id]}枚</div></div>`;
-  save();
-}
-
-function renderDex(flt = 'ALL') {
-  const g = document.getElementById('d-grid'); g.innerHTML = '';
-  CARDS.forEach(c => {
-    const owned = col[c.id] > 0;
-    if(flt === 'OWN' && !owned) return;
-    if(flt.startsWith('v') && c.v !== Number(flt.slice(1))) return;
-    if(['陸','水','肉','空'].includes(flt) && c.t !== flt) return;
-    g.innerHTML += owned ? cHTML(c, null, null, true) : `<div class="card" style="opacity:0.3"><div class="top"><span>第${c.v}弾</span><span style="color:#ffd700">${c.r==='伝説'?'👑伝説':c.r}</span></div><div class="emoji">❓</div><div class="name">？？？</div><div class="stats">未発見</div></div>`;
-  });
-  const sg = document.getElementById('s-grid'); sg.innerHTML = '';
-  SUPPORTS.forEach(s => {
-    let cnt = supCol[s.id] || 0;
-    sg.innerHTML += `<div class="card SUP" style="opacity:${cnt>0?1:0.35}"><div class="top"><span>サポート</span><span style="color:#ff80ab">ITEM</span></div><div class="emoji">${s.e}</div><div class="name">${s.n}</div><div class="moves">${s.d}</div><div class="stats">所持:${cnt}枚</div></div>`;
-  });
-}
-
-function sInfo(id) {
-  view = CARDS.find(c => c.id === id);
-  document.getElementById('i-name').innerText = `${view.e} ${view.n} [${T_ICON[view.t]}] (${view.r==='伝説'?'👑伝説':view.r} / 所持:${col[id]}枚)`;
-  document.getElementById('i-tag').innerText = `第${view.v}弾 / 分類:${view.o} / 最大ST:${view.st} / 有利:${T_ICON[WEAK[view.t]]}`;
-  document.getElementById('i-desc').innerText = view.d;
-  document.getElementById('info').style.display = 'block';
-}
-
-function renderDeckTab() {
-  save();
-  const dSlots = document.getElementById('my-deck-slots');
-  dSlots.innerHTML = deck.length ? deck.map((id, idx) => {
-    let c = CARDS.find(x => x.id === id);
-    return `<div style="text-align:center;">
-      <div style="font-size:11px;color:#ffd700;font-weight:bold;">${idx===0?'★先発':'控え'+idx}</div>
-      ${cHTML(c)}
-      <button onclick="moveFirst(${idx})" style="font-size:10px;padding:4px 6px;" ${idx===0?'disabled':''}>先発にする</button>
-      <button onclick="removeDeck(${idx})" style="background:#c62828;font-size:10px;padding:4px 6px;box-shadow:none;">外す</button>
-    </div>`;
-  }).join('') : '<p style="color:#888;font-size:12px;">下の所持リストから3匹選んでね！</p>';
-
-  const sSlots = document.getElementById('my-sup-slots');
-  sSlots.innerHTML = supDeck.length ? supDeck.map((id, idx) => {
-    let s = SUPPORTS.find(x => x.id === id);
-    return `<div class="card SUP" style="height:170px;cursor:pointer;" onclick="supDeck.splice(${idx},1);renderDeckTab();">
-      <div class="top"><span>セット中</span><span style="color:#ff80ab">外す</span></div>
-      <div class="emoji">${s.e}</div><div class="name">${s.n}</div><div class="moves">${s.d}</div></div>`;
-  }).join('') : '<p style="color:#888;font-size:12px;">下からサポートカードを3枚まで選べるよ！</p>';
-
-  const pAni = document.getElementById('deck-pool-animals');
-  pAni.innerHTML = CARDS.filter(c => col[c.id] > 0).map(c => {
-    let inD = deck.includes(c.id);
-    return `<div onclick="addDeck(${c.id})" style="cursor:pointer;opacity:${inD?0.5:1};">${cHTML(c)}</div>`;
-  }).join('');
-
-  const pSup = document.getElementById('deck-pool-sups');
-  pSup.innerHTML = SUPPORTS.filter(s => (supCol[s.id] || 0) > 0).map(s => {
-    return `<div class="card SUP" style="height:170px;cursor:pointer;" onclick="addSupDeck(${s.id})">
-      <div class="top"><span>サポート</span><span>所持:${supCol[s.id]}</span></div>
-      <div class="emoji">${s.e}</div><div class="name">${s.n}</div><div class="moves">${s.d}</div></div>`;
-  }).join('');
-}
-
 function addDeck(id) {
   if(deck.includes(id)) return alert('すでにチームに入っています！');
   if(deck.length >= 3) return alert('チームは3匹までです！上の「外す」を押してから追加してね。');
@@ -512,7 +333,6 @@ function useSup(idx) {
   document.getElementById('log').innerText = msg;
   renderB();
 }
-
 function swap(i) {
   if(!turn || i === mI || myT[i].hp2 <= 0) return;
   mI = i;
@@ -623,7 +443,6 @@ function remoteAct(d) {
   document.getElementById('log').innerText = d.l + 'あなたのターン！';
   renderB();
 }
-
 function nextQuiz() {
   document.getElementById('q-res').innerText = '';
   let pool = [...CARDS].sort(() => Math.random() - 0.5).slice(0, 4);
@@ -642,6 +461,64 @@ function ansQuiz(id) {
     document.getElementById('q-res').innerHTML = `<span style="color:#ff8a80;">❌ 残念！正解は「${qAns.e} ${qAns.n}」でした！</span>`;
   }
   qAns = null;
+}
+
+const ADMIN_CODE = "coco";
+const SUB_CODE = "1954";
+
+function openAdminPrompt() {
+  const code = prompt("管理者または副管理者のコードを入力してください：");
+  if(!code) return;
+  if(code.trim() === ADMIN_CODE) {
+    showAdminPanel("ADMIN");
+  } else if(code.trim() === SUB_CODE) {
+    showAdminPanel("SUB");
+  } else {
+    alert("❌ コードが違います！");
+  }
+}
+
+function showAdminPanel(role) {
+  const panel = document.getElementById('admin-panel');
+  const title = document.getElementById('admin-rank-title');
+  const btns = document.getElementById('admin-btns');
+  panel.style.display = 'block';
+
+  if(role === "ADMIN") {
+    title.innerText = "👑 管理者モード起動中（全権限）";
+    btns.innerHTML = `
+      <button onclick="coin+=10000;save();alert('10,000G追加しました！');" style="background:#f57f17;">💰 +10,000 G</button>
+      <button onclick="compAllDex();" style="background:#d81b60;">📖 図鑑＆サポート全コンプ</button>
+      <button onclick="getLegendAll();" style="background:#8e24aa;">👑 伝説4体だけ入手</button>
+    `;
+  } else {
+    title.innerText = "🛡️ 副管理者モード起動中（一部権限）";
+    btns.innerHTML = `
+      <button onclick="coin+=1000;save();alert('1,000G追加しました！');" style="background:#f57f17;">💰 +1,000 G</button>
+      <button onclick="unlockRandom3();" style="background:#00897b;">🎁 未所持動物を3体解放</button>
+    `;
+  }
+}
+
+function compAllDex() {
+  CARDS.forEach(c => { col[c.id] = (col[c.id] || 0) + 1; });
+  SUPPORTS.forEach(s => { supCol[s.id] = (supCol[s.id] || 0) + 3; });
+  save();
+  alert("🎉 全動物（伝説含む36種）と全サポートカードをコンプリートしました！");
+}
+
+function getLegendAll() {
+  CARDS.filter(c => c.r === "伝説").forEach(c => { col[c.id] = (col[c.id] || 0) + 1; });
+  save();
+  alert("👑 各弾の「伝説」4体をすべて入手しました！");
+}
+
+function unlockRandom3() {
+  let unowned = CARDS.filter(c => !col[c.id]);
+  if(!unowned.length) return alert("すでに全種類コンプリートしています！");
+  unowned.sort(() => Math.random() - 0.5).slice(0, 3).forEach(c => { col[c.id] = 1; });
+  save();
+  alert("🎁 未所持の動物をランダムで3体解放しました！");
 }
 </script>
 </body>
