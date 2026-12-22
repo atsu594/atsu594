@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ほにゅうるいポケット図鑑</title>
+<style>
+  body { font-family: 'Helvetica Neue', Arial, sans-serif; background: #1b2e1e; color: #fff; text-align: center; margin: 0; padding: 20px; }
+  h1 { color: #a8e6cf; margin-bottom: 5px; }
+  p.subtitle { color: #dcedc1; font-size: 14px; margin-top: 0; }
+  .tabs { margin: 20px 0; }
+  button { background: #4caf50; color: white; border: none; padding: 10px 18px; font-size: 15px; border-radius: 8px; cursor: pointer; margin: 4px; font-weight: bold; box-shadow: 0 3px 0 #2e7d32; }
+  button:hover { background: #66bb6a; }
+  button:active { transform: translateY(2px); box-shadow: none; }
+  button:disabled { background: #555; box-shadow: none; cursor: not-allowed; }
+  .section { display: none; max-width: 680px; margin: 0 auto; }
+  .active { display: block; }
+  .pack { width: 170px; height: 240px; background: linear-gradient(135deg, #81c784, #388e3c); border: 4px solid #fff; margin: 20px auto; border-radius: 14px; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 18px; font-weight: bold; color: #fff; box-shadow: 0 8px 20px rgba(0,0,0,0.4); cursor: pointer; transition: transform 0.2s; }
+  .pack:hover { transform: scale(1.05); }
+  .card-grid { display: flex; flex-wrap: wrap; justify-content: center; gap: 15px; margin-top: 20px; }
+  .card { width: 145px; height: 210px; background: #263829; border: 3px solid #689f38; border-radius: 12px; padding: 10px; box-sizing: border-box; display: flex; flex-direction: column; justify-content: space-between; position: relative; transition: transform 0.2s; }
+  .card:hover { transform: translateY(-4px); }
+  .card.SSR { border-color: #ffd700; box-shadow: 0 0 15px rgba(255, 215, 0, 0.7); background: linear-gradient(135deg, #3a3518, #5c4b12); }
+  .card.SR { border-color: #4dd0e1; box-shadow: 0 0 12px rgba(77, 208, 225, 0.6); background: linear-gradient(135deg, #1a363d, #224b54); }
+  .card-header { display: flex; justify-content: space-between; font-size: 11px; font-weight: bold; }
+  .rarity { color: #ffd700; }
+  .habitat { color: #a5d6a7; }
+  .card-emoji { font-size: 48px; margin: 5px 0; }
+  .card-name { font-size: 14px; font-weight: bold; color: #fff; }
+  .card-move { font-size: 11px; color: #ffcc80; background: rgba(0,0,0,0.3); padding: 3px; border-radius: 4px; }
+  .card-stats { font-size: 12px; color: #c8e6c9; font-weight: bold; }
+  .info-box { background: #263829; border: 2px solid #81c784; border-radius: 12px; padding: 15px; margin-top: 20px; text-align: left; display: none; }
+  .info-box h3 { margin-top: 0; color: #ffd700; }
+  .info-tag { display: inline-block; background: #388e3c; padding: 3px 8px; border-radius: 4px; font-size: 12px; margin-right: 5px; margin-bottom: 8px; }
+  .battle-field { background: #263829; padding: 20px; border-radius: 12px; margin-top: 15px; border: 2px solid #4caf50; }
+  .battle-cards { display: flex; justify-content: space-around; align-items: center; margin: 15px 0; flex-wrap: wrap; gap: 10px; }
+  .log { background: #142216; padding: 12px; border-radius: 8px; min-height: 65px; font-size: 14px; margin-top: 15px; line-height: 1.5; text-align: left; white-space: pre-line; }
+</style>
+</head>
+<body>
+  <h1>🐾 ほにゅうるいポケット図鑑 🐾</h1>
+  <p class="subtitle">パックを引いて哺乳類の生態を学び、バトルしよう！</p>
+  <div class="tabs">
+    <button onclick="switchTab('pack-sec')">📦 パック開封</button>
+    <button onclick="switchTab('dex-sec')">📖 動物図鑑 (<span id="dex-count">0</span>/8)</button>
+    <button onclick="switchTab('battle-sec')">⚔️ 生態バトル</button>
+  </div>
+  <div id="pack-sec" class="section active">
+    <p>パックをタップして哺乳類カードを集めよう！（1パック3枚入り）</p>
+    <div class="pack" onclick="openPack()">
+      <div style="font-size: 40px;">🌍</div><div>ほにゅうるい</div><div>拡張パック</div>
+      <div style="font-size: 12px; margin-top: 8px; color: #e8f5e9;">タップして開封！</div>
+    </div>
+    <div id="pack-result" class="card-grid"></div>
+  </div>
+  <div id="dex-sec" class="section">
+    <p>カードをタップすると<strong>生態の解説</strong>が見られます！</p>
+    <div id="animal-info" class="info-box">
+      <h3 id="info-title">動物名</h3>
+      <div><span id="info-order" class="info-tag">分類</span><span id="info-habitat" class="info-tag">生息地</span></div>
+      <p id="info-desc" style="font-size: 14px; line-height: 1.6;"></p>
+      <button onclick="setPartnerFromDex()">⚔️ この動物をバトルの相棒にする</button>
+    </div>
+    <div id="dex-grid" class="card-grid"></div>
+  </div>
+  <div id="battle-sec" class="section">
+    <p>図鑑で選んだ相棒の動物でバトル！</p>
+    <div class="battle-field">
+      <div class="battle-cards">
+        <div><div style="margin-bottom: 5px; font-weight: bold;">あなたの相棒</div><div id="player-card-slot">カード未選択</div></div>
+        <div style="font-size: 24px; font-weight: bold; color: #ffd700;">VS</div>
+        <div><div style="margin-bottom: 5px; font-weight: bold;">野生の動物</div><div id="enemy-card-slot"></div></div>
+      </div>
+      <button id="attack-btn" onclick="attack()" disabled>⚡ ワザを使う！</button>
+      <button onclick="startBattle()">🔄 別の動物と出会う</button>
+      <div id="battle-log" class="log">まずはパックを引いて、図鑑から相棒を選んでね！</div>
+    </div>
+  </div>
+<script>
+  const ALL_CARDS = [
+    { id: 1, name: "アカギツネ", emoji: "🦊", hp: 60, atk: 20, rarity: "N", order: "ネコ目（食肉目）", habitat: "森林・草原", move: "じまんのしっぽ", desc: "北半球に広くすむキツネの仲間。とても耳がよく、雪の下にいるネズミの足音も聞き分けてジャンプして捕まえます。" },
+    { id: 2, name: "カピバラ", emoji: "🦫", hp: 80, atk: 15, rarity: "N", order: "ネズミ目（齧歯目）", habitat: "南米の水辺", move: "のんびり水あび", desc: "世界最大のネズミの仲間。泳ぎがとても得意で、水中に5分以上もぐることができます。前歯は一生のび続けます。" },
+    { id: 3, name: "オオコウモリ", emoji: "🦇", hp: 50, atk: 25, rarity: "N", order: "コウモリ目（翼手目）", habitat: "熱帯の森林", move: "ちょうおんぱ", desc: "哺乳類の中で唯一、空を自由に飛ぶことができる仲間。鳥の羽ではなく、前足の指の間の皮膚（飛膜）を広げて飛びます。" },
+    { id: 4, name: "カモノハシ", emoji: "🦆", hp: 70, atk: 30, rarity: "SR", order: "カモノハシ目（単孔目）", habitat: "オーストラリアの川", move: "でんきセンサー", desc: "哺乳類なのに「卵をうむ」とても珍しい動物！くちばしで水中の生き物が出す微弱な電気を感じ取ってエサを探します。" },
+    { id: 5, name: "チーター", emoji: "🐆", hp: 90, atk: 45, rarity: "SR", order: "ネコ目（食肉目）", habitat: "サバンナ", move: "さいそくスプリント", desc: "地上で最も速く走る哺乳類で、時速100km以上で走ることができます。ただし全力で走れるのは数百メートルだけです。" },
+    { id: 6, name: "バンドウイルカ", emoji: "🐬", hp: 100, atk: 35, rarity: "SR", order: "クジラ目（鯨偶蹄目）", habitat: "世界中の海", move: "エコロケーション", desc: "海ですごす哺乳類。魚と違ってエラがなく、頭の上にある鼻の穴で空気を吸います。音のはね返りで周りの様子を知ります。" },
+    { id: 7, name: "アフリカゾウ", emoji: "🐘", hp: 140, atk: 50, rarity: "SSR", order: "ゾウ目（長鼻目）", habitat: "サバンナ・森林", move: "だいちのふみつけ", desc: "陸上で最大の哺乳類。長い鼻には約4万本の筋肉があり、木を倒す力強さと、落ちているコインをつまむ器用さを持ちます。" },
+    { id: 8, name: "シロナガスクジラ", emoji: "🐋", hp: 160, atk: 55, rarity: "SSR", order: "クジラ目（鯨偶蹄目）", habitat: "外洋", move: "きょだいテールプレス", desc: "地球の歴史上で最大の動物（体長約30m）。こんなに巨大ですが、主食は「オキアミ」という小さなエビの仲間です。" }
+  ];
+
+  let myCollection = {};
+  let selectedPartner = null;
+  let viewingAnimal = null;
+  let playerHp = 0;
+  let enemyCard = null;
+  let enemyHp = 0;
+
+  function switchTab(id) {
+    document.querySelectorAll('.section').forEach(el => el.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    if (id === 'dex-sec') renderDex();
+    if (id === 'battle-sec' && !enemyCard) startBattle();
+  }
+
+  function createCardHTML(card, currentHp = null, clickable = false) {
+    const hpText = currentHp !== null ? `${currentHp}/${card.hp}` : card.hp;
+    const clickAttr = clickable ? `onclick="showAnimalInfo(${card.id})" style="cursor:pointer;"` : "";
+    return `<div class="card ${card.rarity}" ${clickAttr}><div class="card-header"><span class="habitat">${card.habitat}</span><span class="rarity">${card.rarity}</span></div><div class="card-emoji">${card.emoji}</div><div class="card-name">${card.name}</div><div class="card-move">ワザ: ${card.move}</div><div class="card-stats">HP: ${hpText} / 攻: ${card.atk}</div></div>`;
+  }
+
+  function openPack() {
+    const resultDiv = document.getElementById('pack-result');
+    resultDiv.innerHTML = "";
+    for (let i = 0; i < 3; i++) {
+      const rand = Math.random() * 100;
+      let pool = rand < 12 ? ALL_CARDS.filter(c => c.rarity === "SSR") : rand < 40 ? ALL_CARDS.filter(c => c.rarity === "SR") : ALL_CARDS.filter(c => c.rarity === "N");
+      const drawn = pool[Math.floor(Math.random() * pool.length)];
+      myCollection[drawn.id] = (myCollection[drawn.id] || 0) + 1;
+      resultDiv.innerHTML += createCardHTML(drawn);
+    }
+    document.getElementById('dex-count').innerText = Object.keys(myCollection).length;
+    if (!selectedPartner) selectedPartner = ALL_CARDS.find(c => c.id == Object.keys(myCollection)[0]);
+  }
+
+  function renderDex() {
+    const dexGrid = document.getElementById('dex-grid');
+    dexGrid.innerHTML = "";
+    ALL_CARDS.forEach(card => {
+      if (myCollection[card.id]) {
+        dexGrid.innerHTML += createCardHTML(card, null, true);
+      } else {
+        dexGrid.innerHTML += `<div class="card" style="opacity:0.35;"><div class="card-header"><span>未発見</span></div><div class="card-emoji">❓</div><div class="card-name">？？？</div><div class="card-stats">パックを引こう</div></div>`;
+      }
+    });
+  }
+
+  function showAnimalInfo(id) {
+    viewingAnimal = ALL_CARDS.find(c => c.id === id);
+    document.getElementById('info-title').innerText = `${viewingAnimal.emoji} ${viewingAnimal.name}（所持数: ${myCollection[id]}枚）`;
+    document.getElementById('info-order').innerText = `分類: ${viewingAnimal.order}`;
+    document.getElementById('info-habitat').innerText = `生息地: ${viewingAnimal.habitat}`;
+    document.getElementById('info-desc').innerText = viewingAnimal.desc;
+    document.getElementById('animal-info').style.display = 'block';
+  }
+
+  function setPartnerFromDex() {
+    if (!viewingAnimal) return;
+    selectedPartner = viewingAnimal;
+    alert(`${selectedPartner.name} をバトルの相棒に選びました！`);
+    startBattle();
+    switchTab('battle-sec');
+  }
+
+  function startBattle() {
+    enemyCard = ALL_CARDS[Math.floor(Math.random() * ALL_CARDS.length)];
+    enemyHp = enemyCard.hp;
+    document.getElementById('enemy-card-slot').innerHTML = createCardHTML(enemyCard, enemyHp);
+    if (selectedPartner) {
+      playerHp = selectedPartner.hp;
+      document.getElementById('player-card-slot').innerHTML = createCardHTML(selectedPartner, playerHp);
+      document.getElementById('attack-btn').disabled = false;
+      document.getElementById('battle-log').innerText = `${enemyCard.habitat}から 野生の ${enemyCard.name} があらわれた！`;
+    } else {
+      document.getElementById('player-card-slot').innerHTML = `<div class="card"><div class="card-name">未選択</div></div>`;
+    }
+  }
+
+  function attack() {
+    if (!selectedPartner || playerHp <= 0 || enemyHp <= 0) return;
+    enemyHp = Math.max(0, enemyHp - selectedPartner.atk);
+    document.getElementById('enemy-card-slot').innerHTML = createCardHTML(enemyCard, enemyHp);
+    let logText = `▶ ${selectedPartner.name} の「${selectedPartner.move}」！ ${enemyCard.name} に ${selectedPartner.atk} のダメージ！\n`;
+    if (enemyHp === 0) {
+      logText += `🎉 ${enemyCard.name} との力くらべに勝利した！（豆知識: ${enemyCard.name}は${enemyCard.order}の動物だよ）`;
+      document.getElementById('attack-btn').disabled = true;
+      document.getElementById('battle-log').innerText = logText;
+      return;
+    }
+    playerHp = Math.max(0, playerHp - enemyCard.atk);
+    document.getElementById('player-card-slot').innerHTML = createCardHTML(selectedPartner, playerHp);
+    logText += `◀ 野生の ${enemyCard.name} の「${enemyCard.move}」！ ${enemyCard.atk} のダメージを受けた！`;
+    if (playerHp === 0) {
+      logText += `\n💦 ${selectedPartner.name} は体力が尽きてしまった…`;
+      document.getElementById('attack-btn').disabled = true;
+    }
+    document.getElementById('battle-log').innerText = logText;
+  }
+</script>
+</body>
+</html>
