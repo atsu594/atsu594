@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ほにゅうるいポケット図鑑 Ver.4.1</title>
+<title>ほにゅうるいポケット図鑑 Ver.5</title>
 <script src="https://unpkg.com"></script>
 <style>
   body { font-family: 'Helvetica Neue', Arial, sans-serif; background: #162419; color: #fff; text-align: center; margin: 0; padding: 14px; }
@@ -38,8 +38,11 @@
 </style>
 </head>
 <body>
-  <h1>🐾 ほにゅうるいポケット図鑑 Ver.4.1 🐾</h1>
-  <div class="bar">💰 <span id="coin">300</span> G ｜ ID: <span id="my-id" style="color:#4dd0e1;">発行中...</span></div>
+  <h1>🐾 ほにゅうるいポケット図鑑 Ver.5 🐾</h1>
+  <div class="bar">
+    💰 <span id="coin">300</span> G ｜ ID: <span id="my-id" style="color:#4dd0e1;">発行中...</span>
+    <button onclick="resetAll()" style="background:#c62828;padding:3px 8px;font-size:11px;margin-left:8px;box-shadow:none;">初期化</button>
+  </div>
   <div>
     <button onclick="tab('p-sec')">📦 ガチャ</button>
     <button onclick="tab('d-sec')">📖 図鑑・編成(<span id="cnt">0</span>/<span id="tot">16</span>)</button>
@@ -137,36 +140,68 @@ const SUPPORTS = [
 const T_ICON = {"陸":"🌱陸", "水":"💧水", "肉":"🔥肉", "空":"🌪️空"};
 const WEAK = {"陸":"水", "水":"肉", "肉":"陸", "空":"陸"};
 
-let uid = localStorage.getItem('z_uid') || ('zoo-' + Math.floor(1000 + Math.random()*9000));
-localStorage.setItem('z_uid', uid);
-let coin = localStorage.getItem('z_coin') !== null ? Number(localStorage.getItem('z_coin')) : 300;
-let col = JSON.parse(localStorage.getItem('z_col') || '{}');
-let deck = JSON.parse(localStorage.getItem('z_deck') || '[]');
-let supCol = JSON.parse(localStorage.getItem('z_sup') || '{"101":2,"102":2}');
+// 新しいセーブ領域(v5)を使用してバグデータを完全遮断
+let uid = localStorage.getItem('v5_uid') || ('zoo-' + Math.floor(1000 + Math.random()*9000));
+localStorage.setItem('v5_uid', uid);
+
+let rawCoin = localStorage.getItem('v5_coin');
+let coin = (rawCoin === null || isNaN(Number(rawCoin))) ? 300 : Number(rawCoin);
+let col = JSON.parse(localStorage.getItem('v5_col') || '{}');
+let deck = JSON.parse(localStorage.getItem('v5_deck') || '[]');
+let supCol = JSON.parse(localStorage.getItem('v5_sup') || '{"101":2,"102":2}');
+
 let view = null, myT = [], foeT = [], mI = 0, fI = 0, mE = 0, fE = 0, pvp = false, turn = true, conn = null;
 let supHand = [], supUsed = false, dmgBuff = 0;
 
-const peer = new Peer(uid);
-peer.on('open', id => {
-  document.getElementById('my-id').innerText = id;
-  document.getElementById('my-id-box').innerText = id;
-});
-peer.on('error', () => {
+function save() {
+  coin = Math.max(0, Number(coin) || 0);
+  localStorage.setItem('v5_coin', String(coin));
+  localStorage.setItem('v5_col', JSON.stringify(col));
+  localStorage.setItem('v5_deck', JSON.stringify(deck));
+  localStorage.setItem('v5_sup', JSON.stringify(supCol));
+  document.getElementById('coin').innerText = coin;
+  document.getElementById('cnt').innerText = Object.keys(col).length;
+  document.getElementById('tot').innerText = CARDS.length;
+}
+
+function resetAll() {
+  if(!confirm('セーブデータを初期状態（300G）に戻しますか？')) return;
+  localStorage.removeItem('v5_coin');
+  localStorage.removeItem('v5_col');
+  localStorage.removeItem('v5_deck');
+  localStorage.removeItem('v5_sup');
+  location.reload();
+}
+
+save();
+
+try {
+  const peer = new Peer(uid);
+  peer.on('open', id => {
+    document.getElementById('my-id').innerText = id;
+    document.getElementById('my-id-box').innerText = id;
+  });
+  peer.on('error', () => {
+    document.getElementById('my-id').innerText = uid;
+    document.getElementById('my-id-box').innerText = uid;
+  });
+  peer.on('connection', c => {
+    if(!deck.length) return alert('先にデッキを編成してください！');
+    conn = c; pvp = true; turn = false; setup(); tab('b-sec');
+    document.getElementById('mode-lbl').innerText = '【友達対戦中（後攻）】';
+    document.getElementById('log').innerText = '友達が接続！相手のターン待ち...';
+  });
+  window.myPeer = peer;
+} catch(e) {
   document.getElementById('my-id').innerText = uid;
   document.getElementById('my-id-box').innerText = uid;
-});
-peer.on('connection', c => {
-  if(!deck.length) return alert('先にデッキを編成してください！');
-  conn = c; pvp = true; turn = false; setup(); tab('b-sec');
-  document.getElementById('mode-lbl').innerText = '【友達対戦中（後攻）】';
-  document.getElementById('log').innerText = '友達が接続！相手のターン待ち...';
-});
-
+}
 function connFriend() {
   const t = document.getElementById('peer-in').value.trim();
   if(!t || !deck.length) return alert('相手のID入力とデッキ編成が必要です');
+  if(!window.myPeer) return alert('通信機能が準備できていません');
   document.getElementById('c-stat').innerText = '接続中...';
-  conn = peer.connect(t); pvp = true; turn = true; setup();
+  conn = window.myPeer.connect(t); pvp = true; turn = true; setup();
 }
 
 function setup() {
@@ -189,21 +224,6 @@ function setup() {
     document.getElementById('mode-lbl').innerText = '【AI対戦モード】';
   });
 }
-if (isNaN(coin) || coin < 0) coin = 300;
-
-function save() {
-  coin = Number(coin) || 0;
-  localStorage.setItem('z_coin', coin);
-  localStorage.setItem('z_col', JSON.stringify(col));
-  localStorage.setItem('z_deck', JSON.stringify(deck));
-  localStorage.setItem('z_sup', JSON.stringify(supCol));
-  document.getElementById('coin').innerText = coin;
-  document.getElementById('cnt').innerText = Object.keys(col).length;
-  document.getElementById('tot').innerText = CARDS.length;
-}
-
-save();
-
 
 function tab(id) {
   document.querySelectorAll('.sec').forEach(e => e.classList.remove('active'));
@@ -234,7 +254,6 @@ function openPack(v) {
     if(deck.length < 3 && !deck.includes(d.id)) deck.push(d.id);
     r.innerHTML += cHTML(d);
   }
-  // 3枚目はサポートカード確定枠
   let s = SUPPORTS[Math.floor(Math.random() * SUPPORTS.length)];
   supCol[s.id] = (supCol[s.id] || 0) + 1;
   r.innerHTML += `<div class="card SUP"><div class="top"><span>サポート</span><span style="color:#ff80ab">ITEM</span></div><div class="emoji">${s.e}</div><div class="name">${s.n}</div><div class="moves">${s.d}</div><div class="stats">所持:${supCol[s.id]}枚</div></div>`;
