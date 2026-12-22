@@ -189,7 +189,10 @@ function setup() {
     document.getElementById('mode-lbl').innerText = '【AI対戦モード】';
   });
 }
+if (isNaN(coin) || coin < 0) coin = 300;
+
 function save() {
+  coin = Number(coin) || 0;
   localStorage.setItem('z_coin', coin);
   localStorage.setItem('z_col', JSON.stringify(col));
   localStorage.setItem('z_deck', JSON.stringify(deck));
@@ -199,8 +202,8 @@ function save() {
   document.getElementById('tot').innerText = CARDS.length;
 }
 
-// 起動時にセーブデータを画面へ反映（図鑑数バグ修正）
 save();
+
 
 function tab(id) {
   document.querySelectorAll('.sec').forEach(e => e.classList.remove('active'));
