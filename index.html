@@ -334,20 +334,40 @@ try{
 }catch(e){document.getElementById('my-id').innerText=uid;document.getElementById('my-id-box').innerText=uid;}
 
 function connFriend(){
-  const t=document.getElementById('peer-in').value.trim();if(!t||!deck.length)return alert('ID入力と編成が必要です');
-  document.getElementById('c-stat').innerText='接続中...';conn=window.myPeer.connect(t);pvp=true;turn=true;setup();
+  const t=document.getElementById('peer-in').value.trim();
+  if(!t||!deck.length)return alert('相手のID入力とデッキ編成が必要です');
+  if(!window.myPeer)return alert('通信機能が準備できていません。ページを再読み込みしてください');
+  document.getElementById('c-stat').innerText='接続中...';
+  conn=window.myPeer.connect(t);
+  pvp=true;turn=true;setup();
 }
 function setup(){
   conn.on('open',()=>{
-    myT=deck.map(id=>{let c=CARDS.find(x=>x.id===id);return{...c,maxHp:c.hp,hp2:c.hp,maxSt:c.st,st2:c.st};});mI=0;initSupHand();conn.send({t:'init',team:myT});
-    if(turn){tab('b-sec');document.getElementById('mode-lbl').innerText='【友達対戦（先攻）】';document.getElementById('log').innerText='接続完了！あなたのターン！';}
+    myT=deck.map(id=>{let c=CARDS.find(x=>x.id===id);return{...c,maxHp:c.hp,hp2:c.hp,maxSt:c.st,st2:c.st};});
+    mI=0;initSupHand();
+    conn.send({t:'init',team:myT});
+    if(turn){
+      tab('b-sec');
+      document.getElementById('mode-lbl').innerText='【友達対戦（先攻）】';
+      document.getElementById('log').innerText='接続完了！あなたのターン！';
+    }
   });
-  conn.on('data',d=>{if(d.t==='init'){foeT=d.team;fI=0;renderB();}else if(d.t==='act')remoteAct(d);});
-  conn.on('close',()=>{alert('切断されました');pvp=false;document.getElementById('mode-lbl').innerText='【AI対戦】';});
+  conn.on('data',d=>{
+    if(d.t==='init'){foeT=d.team;fI=0;renderB();}
+    else if(d.t==='act')remoteAct(d);
+  });
+  conn.on('close',()=>{
+    alert('切断されました');pvp=false;
+    document.getElementById('mode-lbl').innerText='【AI対戦】';
+  });
 }
 function tab(id){
-  document.querySelectorAll('.sec').forEach(e=>e.classList.remove('active'));document.getElementById(id).classList.add('active');
-  if(id==='d-sec')renderDex('ALL');if(id==='deck-sec')renderDeckTab();if(id==='b-sec'&&!myT.length&&!pvp)startAI();if(id==='q-sec')nextQuiz();
+  document.querySelectorAll('.sec').forEach(e=>e.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  if(id==='d-sec')renderDex('ALL');
+  if(id==='deck-sec')renderDeckTab();
+  if(id==='b-sec'&&!myT.length&&!pvp)startAI();
+  if(id==='q-sec')nextQuiz();
 }
 function cHTML(c,hp=null,st=null,clk=false){
   const mHp=c.maxHp||c.hp,mSt=c.maxSt||c.st,rC=c.r==='伝説'?'LEG':c.r,rL=c.r==='伝説'?'👑伝説':c.r;
@@ -392,10 +412,12 @@ function renderDeckTab(){
 }
 function initSupHand(){supHand=supDeck.map(id=>({...SUPPORTS.find(s=>s.id===id)})).filter(Boolean);supUsed=false;dmgBuff=0;}
 function startAI(){
-  pvp=false;turn=true;document.getElementById('mode-lbl').innerText='【AI対戦】';if(!deck.length)return document.getElementById('log').innerText='先にガチャを引いてね！';
+  pvp=false;turn=true;document.getElementById('mode-lbl').innerText='【AI対戦】';
+  if(!deck.length)return document.getElementById('log').innerText='先にガチャを引いてね！';
   myT=deck.map(id=>{let c=CARDS.find(x=>x.id===id);return{...c,maxHp:c.hp,hp2:c.hp,maxSt:c.st,st2:c.st};});
   foeT=[0,1,2].map(()=>{let c=CARDS[Math.floor(Math.random()*CARDS.length)];return{...c,maxHp:c.hp,hp2:c.hp,maxSt:c.st,st2:c.st};});
-  mI=0;fI=0;initSupHand();renderB();document.getElementById('log').innerText='AIと3vs3バトル開始！';
+  mI=0;fI=0;initSupHand();renderB();
+  document.getElementById('log').innerText='AIと3vs3バトル開始！';
 }
 function renderB(){
   if(!myT.length||!foeT.length)return;const m=myT[mI],f=foeT[fI];
@@ -417,7 +439,7 @@ function useSup(idx){
   else if(nf===-1){coin+=150;save();document.getElementById('log').innerText=msg+'\n🏆AIに勝利！150G！';turn=false;return renderB();}
   document.getElementById('log').innerText=msg;renderB();
 }
-function swap(i){if(!turn||i===mI||myT[i].hp2<=0)return;mI=i;let msg=`🔄${myT[mI].n}に交代！`;document.getElementById('log').innerText=msg;if(pvp)conn.send({t:'act',k:'swap',i,log:msg});renderB();}
+  function swap(i){if(!turn||i===mI||myT[i].hp2<=0)return;mI=i;let msg=`🔄${myT[mI].n}に交代！`;document.getElementById('log').innerText=msg;if(pvp)conn.send({t:'act',k:'swap',i,log:msg});renderB();}
 function act(k){
   if(!turn)return;let m=myT[mI],f=foeT[fI],l='';supUsed=false;
   if(k==='rest'){m.st2=Math.min(m.maxSt,m.st2+20);dmgBuff=0;l+=`😮‍💨${m.n}は貯める(ST+20→${m.st2}/${m.maxSt})\n`;}
@@ -461,4 +483,6 @@ function openAdmin(){
 }
 </script>
 </body>
+</html>
+
 </html>
