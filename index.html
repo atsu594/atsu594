@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ほにゅうるいポケット図鑑 Ver.6</title>
+<title>ほにゅうるいポケット図鑑 Ver.7</title>
 <script src="https://unpkg.com"></script>
 <style>
   body { font-family: 'Helvetica Neue', Arial, sans-serif; background: #162419; color: #fff; text-align: center; margin: 0; padding: 12px; }
@@ -21,7 +21,7 @@
   .p3 { background: linear-gradient(135deg, #ef5350, #b71c1c); }
   .p4 { background: linear-gradient(135deg, #42a5f5, #1565c0); }
   .grid { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 10px; }
-  .card { width: 142px; height: 220px; background: #223325; border: 3px solid #689f38; border-radius: 10px; padding: 6px; box-sizing: border-box; display: flex; flex-direction: column; justify-content: space-between; }
+  .card { width: 146px; height: 226px; background: #223325; border: 3px solid #689f38; border-radius: 10px; padding: 6px; box-sizing: border-box; display: flex; flex-direction: column; justify-content: space-between; }
   .card.SSR { border-color: #ffd700; background: #42350e; box-shadow: 0 0 12px rgba(255,215,0,0.5); }
   .card.SR { border-color: #4dd0e1; background: #163036; }
   .card.SUP { border-color: #ff80ab; background: #361829; }
@@ -42,7 +42,7 @@
 </style>
 </head>
 <body>
-  <h1>🐾 ほにゅうるいポケット図鑑 Ver.6 🐾</h1>
+  <h1>🐾 ほにゅうるいポケット図鑑 Ver.7 🐾</h1>
   <div class="bar">
     💰 <span id="coin">300</span> G ｜ ID: <span id="my-id" style="color:#4dd0e1;">発行中...</span>
     <button onclick="resetAll()" style="background:#c62828;padding:3px 7px;font-size:10px;margin-left:6px;box-shadow:none;">初期化</button>
@@ -69,7 +69,7 @@
 
   <!-- 図鑑＆絞り込み＆デッキ編成 -->
   <div id="d-sec" class="sec">
-    <p>タップで生態表示＆<strong>3匹までデッキ編成</strong>（★マーク）</p>
+    <p>タップで生態＆スタミナ表示（<strong>3匹までデッキ編成</strong>：★マーク）</p>
     <div>
       <button class="f-btn" onclick="renderDex('ALL')">すべて</button>
       <button class="f-btn" onclick="renderDex('OWN')">所持のみ</button>
@@ -101,20 +101,21 @@
       <div style="font-size:11px;color:#a5d6a7;margin-bottom:6px;">相性(+20ダメージ): 🌱陸＞💧水 ＞ 🔥肉 ＞ 🌱陸 ／ 🌪️空＞🌱陸</div>
       <div class="vs">
         <div>
-          <div style="font-weight:bold;margin-bottom:4px;">あなた (⚡:<span id="my-en">0</span>)</div>
+          <div style="font-weight:bold;margin-bottom:4px;">あなた</div>
           <div id="my-slot"></div>
           <div id="my-bench" class="bench"></div>
         </div>
         <div style="font-size:18px;color:#ffd700;align-self:center;">VS</div>
         <div>
-          <div style="font-weight:bold;margin-bottom:4px;">相手 (⚡:<span id="foe-en">0</span>)</div>
+          <div style="font-weight:bold;margin-bottom:4px;">相手</div>
           <div id="foe-slot"></div>
           <div id="foe-bench" class="bench"></div>
         </div>
       </div>
       <div style="margin-top:8px;">
-        <button id="m1-btn" onclick="act('m1')" disabled>通常ワザ</button>
-        <button id="m2-btn" onclick="act('m2')" disabled style="background:#e65100;">固有ワザ(⚡2)</button>
+        <button id="m1-btn" onclick="act('m1')" disabled>通常ワザ(15ST)</button>
+        <button id="m2-btn" onclick="act('m2')" disabled style="background:#e65100;">固有ワザ(35ST)</button>
+        <button id="rest-btn" onclick="act('rest')" disabled style="background:#00838f;box-shadow:0 3px 0 #006064;">😮‍💨 貯める(+20ST)</button>
         <button onclick="startAI()">🔄 AIと新規対戦</button>
       </div>
       <div id="sup-bar" style="margin-top:8px;"></div>
@@ -147,61 +148,65 @@
 <script>
 const CARDS = [
   // 第1弾：森と水辺
-  {id:1,v:1,t:"肉",n:"アカギツネ",e:"🦊",hp:70,r:"N",o:"ネコ目",h:"森林",m1:"かみつく",d1:20,m2:"ゆきみみ急襲",d2:45,sp:"",d:"雪の下のネズミの足音も聞き分けてジャンプして捕まえます。"},
-  {id:2,v:1,t:"水",n:"カピバラ",e:"🦫",hp:90,r:"N",o:"ネズミ目",h:"水辺",m1:"たいあたり",d1:15,m2:"おんせん癒やし",d2:20,sp:"heal30",d:"世界最大のネズミの仲間。水中に5分以上もぐれます。"},
-  {id:3,v:1,t:"空",n:"オオコウモリ",e:"🦇",hp:65,r:"N",o:"コウモリ目",h:"森林",m1:"はばたく",d1:20,m2:"ちょうおんぱ",d2:35,sp:"drain15",d:"哺乳類で唯一空を飛べる仲間。指の間の膜で飛びます。"},
-  {id:4,v:1,t:"陸",n:"ニホンザル",e:"🐒",hp:75,r:"N",o:"サル目",h:"日本の森",m1:"ひっかく",d1:20,m2:"さる団子ガード",d2:30,sp:"heal20",d:"最も北にすむ野生のサル。冬に温泉に入ることがあります。"},
-  {id:5,v:1,t:"水",n:"カモノハシ",e:"🦆",hp:85,r:"SR",o:"カモノハシ目",h:"川辺",m1:"みずでっぽう",d1:25,m2:"でんきセンサー",d2:50,sp:"",d:"卵をうむ珍しい哺乳類！くちばしで電気を感じ取ります。"},
-  {id:6,v:1,t:"水",n:"ラッコ",e:"🦦",hp:95,r:"SR",o:"ネコ目",h:"北の海",m1:"しっぽ打ち",d1:25,m2:"マイ石スマッシュ",d2:55,sp:"",d:"お腹の上で石を使って貝を割る道具を使う動物です。"},
-  {id:7,v:1,t:"陸",n:"パンダ",e:"🐼",hp:120,r:"SSR",o:"ネコ目",h:"竹林",m1:"のしかかり",d1:30,m2:"ささのは宴会",d2:40,sp:"heal40",d:"クマ科ですが主食は竹。竹をつかむ第6の指があります。"},
-  {id:8,v:1,t:"陸",n:"ゴリラ",e:"🦍",hp:140,r:"SSR",o:"サル目",h:"密林",m1:"アームパンチ",d1:35,m2:"ドラミング連打",d2:70,sp:"",d:"握力400kg以上の力持ちですが、性格はとても優しいです。"},
+  {id:1,v:1,t:"肉",n:"アカギツネ",e:"🦊",hp:70,st:55,r:"N",o:"ネコ目",h:"森林",m1:"かみつく",d1:20,m2:"ゆきみみ急襲",d2:45,sp:"",d:"雪の下のネズミの足音も聞き分けてジャンプして捕まえます。"},
+  {id:2,v:1,t:"水",n:"カピバラ",e:"🦫",hp:90,st:65,r:"N",o:"ネズミ目",h:"水辺",m1:"たいあたり",d1:15,m2:"おんせん癒やし",d2:20,sp:"heal30",d:"世界最大のネズミの仲間。水中に5分以上もぐれます。"},
+  {id:3,v:1,t:"空",n:"オオコウモリ",e:"🦇",hp:65,st:50,r:"N",o:"コウモリ目",h:"森林",m1:"はばたく",d1:20,m2:"ちょうおんぱ",d2:35,sp:"drain15",d:"哺乳類で唯一空を飛べる仲間。指の間の膜で飛びます。"},
+  {id:4,v:1,t:"陸",n:"ニホンザル",e:"🐒",hp:75,st:60,r:"N",o:"サル目",h:"日本の森",m1:"ひっかく",d1:20,m2:"さる団子ガード",d2:30,sp:"heal20",d:"最も北にすむ野生のサル。冬に温泉に入ることがあります。"},
+  {id:5,v:1,t:"水",n:"カモノハシ",e:"🦆",hp:85,st:55,r:"SR",o:"カモノハシ目",h:"川辺",m1:"みずでっぽう",d1:25,m2:"でんきセンサー",d2:50,sp:"",d:"卵をうむ珍しい哺乳類！くちばしで電気を感じ取ります。"},
+  {id:6,v:1,t:"水",n:"ラッコ",e:"🦦",hp:95,st:65,r:"SR",o:"ネコ目",h:"北の海",m1:"しっぽ打ち",d1:25,m2:"マイ石スマッシュ",d2:55,sp:"",d:"お腹の上で石を使って貝を割る道具を使う動物です。"},
+  {id:7,v:1,t:"陸",n:"パンダ",e:"🐼",hp:120,st:70,r:"SSR",o:"ネコ目",h:"竹林",m1:"のしかかり",d1:30,m2:"ささのは宴会",d2:40,sp:"heal40",d:"クマ科ですが主食は竹。竹をつかむ第6の指があります。"},
+  {id:8,v:1,t:"陸",n:"ゴリラ",e:"🦍",hp:140,st:80,r:"SSR",o:"サル目",h:"密林",m1:"アームパンチ",d1:35,m2:"ドラミング連打",d2:70,sp:"",d:"握力400kg以上の力持ちですが、性格はとても優しいです。"},
 
   // 第2弾：サバンナと海
-  {id:9,v:2,t:"陸",n:"ミーアキャット",e:"🦦",hp:65,r:"N",o:"ネコ目",h:"砂漠",m1:"すなかけ",d1:20,m2:"みはり番の号令",d2:35,sp:"heal20",d:"後ろ足で立ち上がり、仲間を守るために見張りをします。"},
-  {id:10,v:2,t:"陸",n:"カンガルー",e:"🦘",hp:90,r:"N",o:"双前歯目",h:"草原",m1:"パンチ",d1:25,m2:"しっぽ二段蹴り",d2:50,sp:"",d:"太いしっぽで体を支え、両後ろ足で強烈なキックを放ちます。"},
-  {id:11,v:2,t:"陸",n:"シマウマ",e:"🦓",hp:85,r:"N",o:"ウマ目",h:"サバンナ",m1:"うしろ蹴り",d1:25,m2:"しましま幻惑",d2:40,sp:"heal15",d:"しま模様は群れで動いたときに肉食獣の目をくらませます。"},
-  {id:12,v:2,t:"水",n:"オットセイ",e:"🦭",hp:80,r:"N",o:"ネコ目",h:"海",m1:"ヒレ打ち",d1:20,m2:"こうそく遊泳",d2:45,sp:"",d:"前ヒレを使って陸上でも器用に歩くことができるアシカの仲間。"},
-  {id:13,v:2,t:"肉",n:"チーター",e:"🐆",hp:95,r:"SR",o:"ネコ目",h:"サバンナ",m1:"つめとぎ",d1:30,m2:"時速110km突撃",d2:65,sp:"",d:"地上最速の哺乳類。全力疾走は数百メートルだけ続きます。"},
-  {id:14,v:2,t:"水",n:"イルカ",e:"🐬",hp:105,r:"SR",o:"クジラ偶蹄目",h:"海",m1:"アクアタックル",d1:25,m2:"エコロケーション",d2:50,sp:"drain20",d:"頭の上の鼻で呼吸し、音のはね返りで周りを見ます。"},
-  {id:15,v:2,t:"陸",n:"アフリカゾウ",e:"🐘",hp:150,r:"SSR",o:"ゾウ目",h:"サバンナ",m1:"ながいはな打ち",d1:35,m2:"だいちの怒り",d2:75,sp:"",d:"陸上最大の哺乳類。鼻には約4万本の筋肉があります。"},
-  {id:16,v:2,t:"水",n:"シロナガスクジラ",e:"🐋",hp:170,r:"SSR",o:"クジラ偶蹄目",h:"外洋",m1:"しおふき",d1:30,m2:"30mメガプレス",d2:80,sp:"",d:"地球史上最大の動物。主食は小さなオキアミです。"},
+  {id:9,v:2,t:"陸",n:"ミーアキャット",e:"🦦",hp:65,st:55,r:"N",o:"ネコ目",h:"砂漠",m1:"すなかけ",d1:20,m2:"みはり番の号令",d2:35,sp:"heal20",d:"後ろ足で立ち上がり、仲間を守るために見張りをします。"},
+  {id:10,v:2,t:"陸",n:"カンガルー",e:"🦘",hp:90,st:70,r:"N",o:"双前歯目",h:"草原",m1:"パンチ",d1:25,m2:"しっぽ二段蹴り",d2:50,sp:"",d:"太いしっぽで体を支え、両後ろ足で強烈なキックを放ちます。"},
+  {id:11,v:2,t:"陸",n:"シマウマ",e:"🦓",hp:85,st:75,r:"N",o:"ウマ目",h:"サバンナ",m1:"うしろ蹴り",d1:25,m2:"しましま幻惑",d2:40,sp:"heal15",d:"しま模様は群れで動いたときに肉食獣の目をくらませます。"},
+  {id:12,v:2,t:"水",n:"オットセイ",e:"🦭",hp:80,st:65,r:"N",o:"ネコ目",h:"海",m1:"ヒレ打ち",d1:20,m2:"こうそく遊泳",d2:45,sp:"",d:"前ヒレを使って陸上でも器用に歩くことができるアシカの仲間。"},
+  {id:13,v:2,t:"肉",n:"チーター",e:"🐆",hp:95,st:35,r:"SR",o:"ネコ目",h:"サバンナ",m1:"つめとぎ",d1:30,m2:"時速110km突撃",d2:65,sp:"",d:"地上最速の哺乳類。全力疾走は数百メートルだけ続かずスタミナ消費が激しい。"},
+  {id:14,v:2,t:"水",n:"イルカ",e:"🐬",hp:105,st:80,r:"SR",o:"クジラ偶蹄目",h:"海",m1:"アクアタックル",d1:25,m2:"エコロケーション",d2:50,sp:"drain20",d:"頭の上の鼻で呼吸し、音のはね返りで周りを見ます。"},
+  {id:15,v:2,t:"陸",n:"アフリカゾウ",e:"🐘",hp:150,st:95,r:"SSR",o:"ゾウ目",h:"サバンナ",m1:"ながいはな打ち",d1:35,m2:"だいちの怒り",d2:75,sp:"",d:"陸上最大の哺乳類。鼻には約4万本の筋肉があり圧倒的スタミナを誇ります。"},
+  {id:16,v:2,t:"水",n:"シロナガスクジラ",e:"🐋",hp:170,st:100,r:"SSR",o:"クジラ偶蹄目",h:"外洋",m1:"しおふき",d1:30,m2:"30mメガプレス",d2:80,sp:"",d:"地球史上最大の動物。主食は小さなオキアミで、広大な海を回遊します。"},
 
   // 第3弾：猛獣と珍獣
-  {id:17,v:3,t:"陸",n:"ナマケモノ",e:"🦥",hp:85,r:"N",o:"有毛目",h:"熱帯雨林",m1:"スローパンチ",d1:15,m2:"省エネ睡眠",d2:10,sp:"heal45",d:"1日の大半を木の上で眠って過ごし、代謝が極めて低い動物です。"},
-  {id:18,v:3,t:"陸",n:"オオアリクイ",e:"🐜",hp:80,r:"N",o:"有毛目",h:"南米草原",m1:"ツメひっかき",d1:25,m2:"60cmロング舌",d2:45,sp:"",d:"歯がなく、長さ60cmにもなる粘着質の舌で1日に3万匹のアリを食べます。"},
-  {id:19,v:3,t:"陸",n:"アズマモグラ",e:"🕳️",hp:65,r:"N",o:"真無盲腸目",h:"地中",m1:"どろかけ",d1:20,m2:"地中トンネル",d2:40,sp:"",d:"シャベルのような大きな前足で土を掘り、地中でミミズなどを食べます。"},
-  {id:20,v:3,t:"陸",n:"バイソン",e:"🦬",hp:100,r:"N",o:"クジラ偶蹄目",h:"北米草原",m1:"つの突き",d1:25,m2:"大群スタンピード",d2:50,sp:"",d:"北米最大の陸上哺乳類。巨体ですが時速50km以上で走れます。"},
-  {id:21,v:3,t:"水",n:"カバ",e:"🦛",hp:125,r:"SR",o:"クジラ偶蹄目",h:"アフリカの川",m1:"水しぶき",d1:30,m2:"大アゴクラッシュ",d2:60,sp:"",d:"皮膚の乾燥を防ぐため赤い汗のような粘液を出します。水中を歩いて移動します。"},
-  {id:22,v:3,t:"陸",n:"シロサイ",e:"🦏",hp:130,r:"SR",o:"ウマ目",h:"サバンナ",m1:"じひびき",d1:25,m2:"ヘビーホーン突進",d2:65,sp:"",d:"立派なツノは骨ではなく、人間の爪や髪と同じケラチンでできています。"},
-  {id:23,v:3,t:"肉",n:"ライオン",e:"🦁",hp:140,r:"SSR",o:"ネコ目",h:"サバンナ",m1:"王者のキバ",d1:35,m2:"百獣の咆哮",d2:75,sp:"",d:"ネコ科で唯一「プライド」と呼ばれる群れを作って生活する百獣の王です。"},
-  {id:24,v:3,t:"肉",n:"アムールトラ",e:"🐯",hp:145,r:"SSR",o:"ネコ目",h:"寒冷林",m1:"もうこツメ",d1:35,m2:"密林の奇襲撃",d2:80,sp:"",d:"ネコ科最大の猛獣。しま模様は毛だけでなく皮膚にも同じ模様があります。"},
+  {id:17,v:3,t:"陸",n:"ナマケモノ",e:"🦥",hp:85,st:40,r:"N",o:"有毛目",h:"熱帯雨林",m1:"スローパンチ",d1:15,m2:"省エネ睡眠",d2:10,sp:"heal45",d:"1日の大半を木の上で眠って過ごし、代謝が極めて低い動物です。"},
+  {id:18,v:3,t:"陸",n:"オオアリクイ",e:"🐜",hp:80,st:60,r:"N",o:"有毛目",h:"南米草原",m1:"ツメひっかき",d1:25,m2:"60cmロング舌",d2:45,sp:"",d:"歯がなく、長さ60cmにもなる粘着質の舌で1日に3万匹のアリを食べます。"},
+  {id:19,v:3,t:"陸",n:"アズマモグラ",e:"🕳️",hp:65,st:45,r:"N",o:"真無盲腸目",h:"地中",m1:"どろかけ",d1:20,m2:"地中トンネル",d2:40,sp:"",d:"シャベルのような大きな前足で土を掘り、地中でミミズなどを食べます。"},
+  {id:20,v:3,t:"陸",n:"バイソン",e:"🦬",hp:100,st:85,r:"N",o:"クジラ偶蹄目",h:"北米草原",m1:"つの突き",d1:25,m2:"大群スタンピード",d2:50,sp:"",d:"北米最大の陸上哺乳類。巨体ですが時速50km以上で長く走れます。"},
+  {id:21,v:3,t:"水",n:"カバ",e:"🦛",hp:125,st:75,r:"SR",o:"クジラ偶蹄目",h:"アフリカの川",m1:"水しぶき",d1:30,m2:"大アゴクラッシュ",d2:60,sp:"",d:"皮膚の乾燥を防ぐため赤い汗のような粘液を出します。水中を歩いて移動します。"},
+  {id:22,v:3,t:"陸",n:"シロサイ",e:"🦏",hp:130,st:80,r:"SR",o:"ウマ目",h:"サバンナ",m1:"じひびき",d1:25,m2:"ヘビーホーン突進",d2:65,sp:"",d:"立派なツノは骨ではなく、人間の爪や髪と同じケラチンでできています。"},
+  {id:23,v:3,t:"肉",n:"ライオン",e:"🦁",hp:140,st:60,r:"SSR",o:"ネコ目",h:"サバンナ",m1:"王者のキバ",d1:35,m2:"百獣の咆哮",d2:75,sp:"",d:"ネコ科で唯一「プライド」と呼ばれる群れを作って生活する百獣の王です。"},
+  {id:24,v:3,t:"肉",n:"アムールトラ",e:"🐯",hp:145,st:65,r:"SSR",o:"ネコ目",h:"寒冷林",m1:"もうこツメ",d1:35,m2:"密林の奇襲撃",d2:80,sp:"",d:"ネコ科最大の猛獣。しま模様は毛だけでなく皮膚にも同じ模様があります。"},
 
   // 第4弾：極地と夜行性
-  {id:25,v:4,t:"陸",n:"トナカイ",e:"🦌",hp:85,r:"N",o:"クジラ偶蹄目",h:"ツンドラ",m1:"つのアタック",d1:20,m2:"雪原ダッシュ",d2:45,sp:"",d:"シカの仲間で唯一、オスだけでなくメスにも立派なツノが生えます。"},
-  {id:26,v:4,t:"陸",n:"ジャコウウシ",e:"🐂",hp:105,r:"N",o:"クジラ偶蹄目",h:"北極圏",m1:"けがわガード",d1:20,m2:"円陣ディフェンス",d2:35,sp:"heal25",d:"長い毛皮で極寒に耐え、敵が来ると子どもを真ん中にして円陣を組みます。"},
-  {id:27,v:4,t:"空",n:"フクロモモンガ",e:"🐿️",hp:65,r:"N",o:"双前歯目",h:"豪州の森",m1:"きのぼり",d1:20,m2:"ムササビ滑空",d2:40,sp:"",d:"手足の間の飛膜を広げて、木から木へ50m以上も滑空する有袋類です。"},
-  {id:28,v:4,t:"陸",n:"ヒメハリテンレック",e:"🦔",hp:70,r:"N",o:"アフリカトガリネズミ目",h:"マダガスカル",m1:"針ガード",d1:20,m2:"夜行性スニーク",d2:35,sp:"drain15",d:"ハリネズミにそっくりですが、実はゾウやマナティーに近い仲間です。"},
-  {id:29,v:4,t:"水",n:"セイウチ",e:"🦭",hp:120,r:"SR",o:"ネコ目",h:"北極海",m1:"ヒゲセンサー",d1:25,m2:"氷上キバ落とし",d2:60,sp:"",d:"長く伸びた犬歯（キバ）を使って、氷の上によじ登ることができます。"},
-  {id:30,v:4,t:"肉",n:"タイリクオオカミ",e:"🐺",hp:105,r:"SR",o:"ネコ目",h:"北半球の森",m1:"かみくだく",d1:30,m2:"遠吠えの連係",d2:60,sp:"",d:"高度な社会性を持ち、遠吠えで数km離れた仲間と連絡を取り合います。"},
-  {id:31,v:4,t:"肉",n:"クズリ",e:"🦡",hp:130,r:"SSR",o:"ネコ目",h:"亜寒帯林",m1:"鋼のキバ",d1:35,m2:"不屈の猛攻",d2:70,sp:"drain20",d:"イタチ科最大の猛獣。クマやオオカミからも獲物を奪うほどの度胸を持ちます。"},
-  {id:32,v:4,t:"水",n:"イッカク",e:"🦄",hp:155,r:"SSR",o:"クジラ偶蹄目",h:"北極海",m1:"うずしお",d1:35,m2:"3mスピア突撃",d2:80,sp:"",d:"「海のユニコーン」と呼ばれるクジラの仲間。長いツノは実は前歯が伸びたものです。"}
-];
+  {id:25,v:4,t:"陸",n:"トナカイ",e:"🦌",hp:85,st:80,r:"N",o:"クジラ偶蹄目",h:"ツンドラ",m1:"つのアタック",d1:20,m2:"雪原ダッシュ",d2:45,sp:"",d:"シカの仲間で唯一、オスだけでなくメスにも立派なツノが生えます。"},
+  {id:26,v:4,t:"陸",n:"ジャコウウシ",e:"🐂",hp:105,st:85,r:"N",o:"クジラ偶蹄目",h:"北極圏",m1:"けがわガード",d1:20,m2:"円陣ディフェンス",d2:35,sp:"heal25",d:"長い毛皮で極寒に耐え、敵が来ると子どもを真ん中にして円陣を組みます。"},
+  {id:27,v:4,t:"空",n:"フクロモモンガ",e:"🐿️",hp:65,st:50,r:"N",o:"双前歯目",h:"豪州の森",m1:"きのぼり",d1:20,m2:"ムササビ滑空",d2:40,sp:"",d:"手足の間の飛膜を広げて、木から木へ50m以上も滑空する有袋類です。"},
+  {id:28,v:4,t:"陸",n:"ヒメハリテンレック",e:"🦔",hp:70,st:50,r:"N",o:"アフリカトガリネズミ目",h:"マダガスカル",m1:"針ガード",d1:20,m2:"夜行性スニーク",d2:35,sp:"drain15",d:"ハリネズミにそっくりですが、実はゾウやマナティーに近い仲間です。"},
+  {id:29,v:4,t:"水",n:"セイウチ",e:"🦭",hp:120,st:80,r:"SR",o:"ネコ目",h:"北極海",m1:"ヒゲセンサー",d1:25,m2:"氷上キバ落とし",d2:60,sp:"",d:"長く伸びた犬歯（キバ）を使って、氷の上によじ登ることができます。"},
+  {id:30,v:4,t:"肉",n:"タイリクオオカミ",e:"🐺",hp:105,st:90,r:"SR",o:"ネコ目",h:"北半球の森",m1:"かみくだく",d1:30,m2:"遠吠えの連係",d2:60,sp:"",d:"高度な社会性を持ち、遠吠えで数km離れた仲間と連絡を取り合います。"},
+  {id:31,v:4,t:"肉",n:"クズリ",e:"🦡",hp:130,st:85,r:"SSR",o:"ネコ目",h:"亜寒帯林",m1:"鋼のキバ",d1:35,m2:"不屈の猛攻",d2:70,sp:"drain20",d:"イタチ科最大の猛獣。クマやオオカミからも獲物を奪うほどの度胸を持ちます。"},
+  {id:32,v:4,t:"水",n:"イッカク",e:"🦄",hp:155,st:85,r:"SSR",o:"クジラ偶蹄目",h:"北極海",m1:"うずしお",d1:35,m2:"3mスピア突撃",d2:80,sp:"",d:"「海のユニコーン」と呼ばれるクジラの仲間。長いツノは実は前歯が伸びたものです。"},
 
+  // 各弾の「伝説（LEGEND）」枠
+  {id:33,v:1,t:"水",n:"シャチ",e:"🐬",hp:180,st:100,r:"伝説",o:"クジラ偶蹄目",h:"世界中の海",m1:"ウェーブタックル",d1:40,m2:"オーシャンハンティング",d2:90,sp:"",d:"【伝説】海の生態系の頂点に立つハンター。群れで協力しホホジロザメやクジラさえも狩る知能を持ちます。"},
+  {id:34,v:2,t:"肉",n:"ヒグマ",e:"🐻",hp:185,st:95,r:"伝説",o:"ネコ目",h:"北方の森",m1:"ヘビーナックル",d1:45,m2:"べアークロー嵐",d2:95,sp:"",d:"【伝説】陸上最強クラスの猛獣。巨体ながら時速50km以上で走り、一撃で牛を倒すほどの怪力を誇ります。"},
+  {id:35,v:3,t:"陸",n:"ケナガマンモス",e:"🦣",hp:200,st:100,r:"伝説",o:"ゾウ目",h:"氷河期の大地",m1:"ビッグタスク",d1:45,m2:"アイスエイジ突進",d2:95,sp:"",d:"【伝説】約1万年前まで氷河期の地球に生きていた巨大なゾウの仲間。長い体毛と分厚い脂肪で極寒に耐えました。"},
+  {id:36,v:4,t:"肉",n:"スミロドン",e:"🐅",hp:175,st:90,r:"伝説",o:"ネコ目",h:"氷河期の草原",m1:"シャドウクロー",d1:45,m2:"サーベルファング",d2:105,sp:"drain25",d:"【伝説】20cmを超える巨大な犬歯（キバ）を持っていた伝説のサーベルタイガー。大型の草食獣を狩っていました。"}
+];
 const SUPPORTS = [
   {id:101,n:"栄養フルーツ",e:"🍎",eff:"heal",val:40,d:"バトル場の動物のHPを40回復。"},
-  {id:102,n:"野生の鼓動",e:"⚡",eff:"en",val:1,d:"エネルギー(⚡)をすぐに+1増やす。"},
+  {id:102,n:"スタミナドリンク",e:"⚡",eff:"st",val:25,d:"バトル場の動物のスタミナを+25回復。"},
   {id:103,n:"観察双眼鏡",e:"🔭",eff:"buff",val:20,d:"このターンの攻撃ダメージ+20。"},
   {id:104,n:"誘導ホイッスル",e:"📯",eff:"swap",val:0,d:"バトル場とベンチの動物を交代。"},
-  {id:105,n:"進化の秘薬",e:"🧪",eff:"maxheal",val:30,d:"最大HPを+30増やし全回復する！"},
+  {id:105,n:"進化の秘薬",e:"🧪",eff:"maxheal",val:30,d:"最大HP+30＆HP・スタミナ全回復！"},
   {id:106,n:"落とし穴トラップ",e:"🕳️",eff:"dmg",val:30,d:"相手のバトル場動物に30ダメージ。"},
-  {id:107,n:"威嚇の咆哮",e:"📢",eff:"drainEn",val:1,d:"相手のエネルギー(⚡)を1つ減らす。"},
+  {id:107,n:"威嚇の咆哮",e:"📢",eff:"drainSt",val:20,d:"相手のスタミナを20減らす。"},
   {id:108,n:"大地の恵み",e:"🌿",eff:"teamHeal",val:25,d:"味方チーム全員のHPを25回復。"}
 ];
 
 const T_ICON = {"陸":"🌱陸", "水":"💧水", "肉":"🔥肉", "空":"🌪️空"};
 const WEAK = {"陸":"水", "水":"肉", "肉":"陸", "空":"陸"};
 
-// 既存のv5セーブデータをそのまま引き継ぎ
 let uid = localStorage.getItem('v5_uid') || ('zoo-' + Math.floor(1000 + Math.random()*9000));
 localStorage.setItem('v5_uid', uid);
 
@@ -211,7 +216,7 @@ let col = JSON.parse(localStorage.getItem('v5_col') || '{}');
 let deck = JSON.parse(localStorage.getItem('v5_deck') || '[]');
 let supCol = JSON.parse(localStorage.getItem('v5_sup') || '{"101":2,"102":2}');
 
-let view = null, myT = [], foeT = [], mI = 0, fI = 0, mE = 0, fE = 0, pvp = false, turn = true, conn = null;
+let view = null, myT = [], foeT = [], mI = 0, fI = 0, pvp = false, turn = true, conn = null;
 let supHand = [], supUsed = false, dmgBuff = 0, qAns = null;
 
 function save() {
@@ -265,8 +270,8 @@ function connFriend() {
 
 function setup() {
   conn.on('open', () => {
-    myT = deck.map(id => { let c = CARDS.find(x=>x.id===id); return {...c, maxHp: c.hp, hp2: c.hp}; });
-    mI = 0; mE = 1; initSupHand();
+    myT = deck.map(id => { let c = CARDS.find(x=>x.id===id); return {...c, maxHp: c.hp, hp2: c.hp, maxSt: c.st, st2: c.st}; });
+    mI = 0; initSupHand();
     conn.send({t:'init', team:myT});
     if(turn) {
       tab('b-sec');
@@ -275,7 +280,7 @@ function setup() {
     }
   });
   conn.on('data', d => {
-    if(d.t === 'init') { foeT = d.team; fI = 0; fE = 1; renderB(); }
+    if(d.t === 'init') { foeT = d.team; fI = 0; renderB(); }
     else if(d.t === 'act') remoteAct(d);
   });
   conn.on('close', () => {
@@ -292,14 +297,17 @@ function tab(id) {
   if(id === 'q-sec') nextQuiz();
 }
 
-function cHTML(c, hp = null, clk = false) {
+function cHTML(c, hp = null, st = null, clk = false) {
   const star = deck.includes(c.id) ? '★' : '';
   const mHp = c.maxHp || c.hp;
-  return `<div class="card ${c.r}" ${clk ? `onclick="sInfo(${c.id})" style="cursor:pointer"` : ''}>
-    <div class="top"><span>${T_ICON[c.t]} ${star}</span><span style="color:#ffd700">${c.r}</span></div>
+  const mSt = c.maxSt || c.st;
+  const rClass = c.r === '伝説' ? 'LEG' : c.r;
+  const rLabel = c.r === '伝説' ? '👑伝説' : c.r;
+  return `<div class="card ${rClass}" ${clk ? `onclick="sInfo(${c.id})" style="cursor:pointer"` : ''}>
+    <div class="top"><span>${T_ICON[c.t]} ${star}</span><span style="color:#ffd700">${rLabel}</span></div>
     <div class="emoji">${c.e}</div><div class="name">${c.n}</div>
-    <div class="moves">⚡1:${c.m1}(${c.d1})<br>⚡2:${c.m2}(${c.d2})</div>
-    <div class="stats">HP:${hp !== null ? hp + '/' + mHp : mHp}</div></div>`;
+    <div class="moves">・${c.m1}(${c.d1}) [15ST]<br>・${c.m2}(${c.d2}) [35ST]</div>
+    <div class="stats">HP:${hp !== null ? hp + '/' + mHp : mHp} ｜ ST:${st !== null ? st + '/' + mSt : mSt}</div></div>`;
 }
 
 function openPack(v) {
@@ -309,8 +317,10 @@ function openPack(v) {
   const vc = CARDS.filter(c => c.v === v);
   for(let i = 0; i < 2; i++) {
     let x = Math.random() * 100;
-    let p = vc.filter(c => c.r === (x < 15 ? 'SSR' : x < 45 ? 'SR' : 'N'));
-    let d = p[Math.floor(Math.random() * p.length)];
+    let rar = x < 1 ? '伝説' : x < 18 ? 'SSR' : x < 50 ? 'SR' : 'N';
+    let pool = vc.filter(c => c.r === rar);
+    if(!pool.length) pool = vc;
+    let d = pool[Math.floor(Math.random() * pool.length)];
     col[d.id] = (col[d.id] || 0) + 1;
     if(deck.length < 3 && !deck.includes(d.id)) deck.push(d.id);
     r.innerHTML += cHTML(d);
@@ -328,7 +338,7 @@ function renderDex(flt = 'ALL') {
     if(flt === 'OWN' && !owned) return;
     if(flt.startsWith('v') && c.v !== Number(flt.slice(1))) return;
     if(['陸','水','肉','空'].includes(flt) && c.t !== flt) return;
-    g.innerHTML += owned ? cHTML(c, null, true) : `<div class="card" style="opacity:0.3"><div class="top"><span>第${c.v}弾</span></div><div class="emoji">❓</div><div class="name">？？？</div><div class="stats">未発見</div></div>`;
+    g.innerHTML += owned ? cHTML(c, null, null, true) : `<div class="card" style="opacity:0.3"><div class="top"><span>第${c.v}弾</span><span style="color:#ffd700">${c.r==='伝説'?'👑伝説':c.r}</span></div><div class="emoji">❓</div><div class="name">？？？</div><div class="stats">未発見</div></div>`;
   });
   const sg = document.getElementById('s-grid'); sg.innerHTML = '';
   SUPPORTS.forEach(s => {
@@ -339,8 +349,8 @@ function renderDex(flt = 'ALL') {
 
 function sInfo(id) {
   view = CARDS.find(c => c.id === id);
-  document.getElementById('i-name').innerText = `${view.e} ${view.n} [${T_ICON[view.t]}] (所持:${col[id]}枚)`;
-  document.getElementById('i-tag').innerText = `第${view.v}弾 / 分類:${view.o} / 生息地:${view.h} / 有利:${T_ICON[WEAK[view.t]]}`;
+  document.getElementById('i-name').innerText = `${view.e} ${view.n} [${T_ICON[view.t]}] (${view.r==='伝説'?'👑伝説':view.r} / 所持:${col[id]}枚)`;
+  document.getElementById('i-tag').innerText = `第${view.v}弾 / 分類:${view.o} / 最大ST:${view.st} / 有利:${T_ICON[WEAK[view.t]]}`;
   document.getElementById('i-desc').innerText = view.d;
   document.getElementById('info').style.display = 'block';
 }
@@ -371,26 +381,25 @@ function startAI() {
   pvp = false; turn = true;
   document.getElementById('mode-lbl').innerText = '【AI対戦モード】';
   if(!deck.length) return document.getElementById('log').innerText = '先にガチャを引いてね！';
-  myT = deck.map(id => { let c = CARDS.find(x=>x.id===id); return {...c, maxHp: c.hp, hp2: c.hp}; });
-  foeT = [1, 2, 3].map(() => { let c = CARDS[Math.floor(Math.random()*CARDS.length)]; return {...c, maxHp: c.hp, hp2: c.hp}; });
-  mI = 0; fI = 0; mE = 1; fE = 1;
+  myT = deck.map(id => { let c = CARDS.find(x=>x.id===id); return {...c, maxHp: c.hp, hp2: c.hp, maxSt: c.st, st2: c.st}; });
+  foeT = [1, 2, 3].map(() => { let c = CARDS[Math.floor(Math.random()*CARDS.length)]; return {...c, maxHp: c.hp, hp2: c.hp, maxSt: c.st, st2: c.st}; });
+  mI = 0; fI = 0;
   initSupHand();
   renderB();
-  document.getElementById('log').innerText = 'AIと3vs3バトル開始！下のピンク色のサポートカードを実戦で使えるよ！';
+  document.getElementById('log').innerText = 'AIと3vs3バトル開始！スタミナ(ST)を管理して戦おう！';
 }
 function renderB() {
   if(!myT.length || !foeT.length) return;
   const m = myT[mI], f = foeT[fI];
-  document.getElementById('my-en').innerText = mE;
-  document.getElementById('foe-en').innerText = fE;
-  document.getElementById('my-slot').innerHTML = cHTML(m, m.hp2);
-  document.getElementById('foe-slot').innerHTML = cHTML(f, f.hp2);
-  document.getElementById('m1-btn').innerText = `⚡1:${m.m1}(${m.d1 + dmgBuff})`;
-  document.getElementById('m2-btn').innerText = `⚡2:${m.m2}(${m.d2 + dmgBuff})`;
-  document.getElementById('m1-btn').disabled = !turn || mE < 1 || m.hp2 <= 0;
-  document.getElementById('m2-btn').disabled = !turn || mE < 2 || m.hp2 <= 0;
-  document.getElementById('my-bench').innerHTML = myT.map((c,i) => `<div class="mini ${c.hp2<=0?'dead':''}" onclick="swap(${i})">${c.e}${c.hp2}</div>`).join('');
-  document.getElementById('foe-bench').innerHTML = foeT.map(c => `<div class="mini ${c.hp2<=0?'dead':''}">${c.e}${c.hp2}</div>`).join('');
+  document.getElementById('my-slot').innerHTML = cHTML(m, m.hp2, m.st2);
+  document.getElementById('foe-slot').innerHTML = cHTML(f, f.hp2, f.st2);
+  document.getElementById('m1-btn').innerText = `・${m.m1}(${m.d1 + dmgBuff}) [15ST]`;
+  document.getElementById('m2-btn').innerText = `・${m.m2}(${m.d2 + dmgBuff}) [35ST]`;
+  document.getElementById('m1-btn').disabled = !turn || m.st2 < 15 || m.hp2 <= 0;
+  document.getElementById('m2-btn').disabled = !turn || m.st2 < 35 || m.hp2 <= 0;
+  document.getElementById('rest-btn').disabled = !turn || m.hp2 <= 0;
+  document.getElementById('my-bench').innerHTML = myT.map((c,i) => `<div class="mini ${c.hp2<=0?'dead':''}" onclick="swap(${i})">${c.e}HP${c.hp2}/ST${c.st2}</div>`).join('');
+  document.getElementById('foe-bench').innerHTML = foeT.map(c => `<div class="mini ${c.hp2<=0?'dead':''}">${c.e}HP${c.hp2}</div>`).join('');
 
   const supDiv = document.getElementById('sup-bar');
   if(supHand.length > 0) {
@@ -411,9 +420,9 @@ function useSup(idx) {
   if(s.eff === 'heal') {
     m.hp2 = Math.min(m.maxHp, m.hp2 + s.val);
     msg += `✨ ${m.n}のHPが${s.val}回復した！`;
-  } else if(s.eff === 'en') {
-    mE += s.val;
-    msg += `⚡ エネルギーが+${s.val}された！`;
+  } else if(s.eff === 'st') {
+    m.st2 = Math.min(m.maxSt, m.st2 + s.val);
+    msg += `⚡ ${m.n}のスタミナが+${s.val}回復した！`;
   } else if(s.eff === 'buff') {
     dmgBuff += s.val;
     msg += `🔭 このターンの攻撃ダメージが+${s.val}アップ！`;
@@ -422,14 +431,14 @@ function useSup(idx) {
     if(nxt !== -1) { mI = nxt; msg += `📯 ${myT[mI].n}と素早く交代した！`; }
     else { msg += `交代できる控えがいない！`; }
   } else if(s.eff === 'maxheal') {
-    m.maxHp += s.val; m.hp2 = m.maxHp;
-    msg += `🧪 ${m.n}が進化！最大HP+${s.val}＆HP全回復！`;
+    m.maxHp += s.val; m.hp2 = m.maxHp; m.st2 = m.maxSt;
+    msg += `🧪 ${m.n}が進化！最大HP+${s.val}＆HP・ST全回復！`;
   } else if(s.eff === 'dmg') {
     f.hp2 = Math.max(0, f.hp2 - s.val);
     msg += `🕳️ 相手の${f.n}に罠で${s.val}ダメージ！`;
-  } else if(s.eff === 'drainEn') {
-    fE = Math.max(0, fE - s.val);
-    msg += `📢 威嚇の咆哮！相手のエネルギーを${s.val}減らした！`;
+  } else if(s.eff === 'drainSt') {
+    f.st2 = Math.max(0, f.st2 - s.val);
+    msg += `📢 威嚇の咆哮！相手のスタミナを${s.val}減らした！`;
   } else if(s.eff === 'teamHeal') {
     myT.forEach(c => { if(c.hp2 > 0) c.hp2 = Math.min(c.maxHp, c.hp2 + s.val); });
     msg += `🌿 味方チーム全員のHPが${s.val}回復した！`;
@@ -442,7 +451,7 @@ function useSup(idx) {
   }
 
   if(pvp) {
-    conn.send({t:'act', k:'sup', myTeam:myT, foeTeam:foeT, mI, fI, fE, log:msg});
+    conn.send({t:'act', k:'sup', myTeam:myT, foeTeam:foeT, mI, fI, log:msg});
     if(nf === -1) {
       coin += 200; save();
       document.getElementById('log').innerText = msg + '\n🏆 友達に勝利！200G獲得！';
@@ -469,21 +478,32 @@ function swap(i) {
 
 function act(k) {
   if(!turn) return;
-  let m = myT[mI], f = foeT[fI], l = '', n = k === 'm1' ? 1 : 2;
-  let bonus = (WEAK[m.t] === f.t) ? 20 : 0;
-  let dmg = (n === 1 ? m.d1 : m.d2) + dmgBuff + bonus;
-  dmgBuff = 0; supUsed = false;
-  mE -= n;
-  f.hp2 = Math.max(0, f.hp2 - dmg);
-  l += `▶${m.n}の「${n===1?m.m1:m.m2}」！${dmg}ダメージ！${bonus ? '（🔥弱点＋20！）' : ''}\n`;
-  if(n === 2 && m.sp.startsWith('heal')) { let h = Number(m.sp.slice(4)); m.hp2 = Math.min(m.maxHp, m.hp2 + h); l += `✨HPが${h}回復！\n`; }
-  if(n === 2 && m.sp.startsWith('drain')) { let d = Number(m.sp.slice(5)); m.hp2 = Math.min(m.maxHp, m.hp2 + d); l += `✨HPを${d}吸収！\n`; }
+  let m = myT[mI], f = foeT[fI], l = '';
+  supUsed = false;
+
+  if(k === 'rest') {
+    m.st2 = Math.min(m.maxSt, m.st2 + 20);
+    dmgBuff = 0;
+    l += `😮‍💨 ${m.n}は息を整えて「貯める」を行った！（スタミナ +20回復 ➡ ${m.st2}/${m.maxSt}）\n`;
+  } else {
+    let n = k === 'm1' ? 1 : 2;
+    let cost = n === 1 ? 15 : 35;
+    if(m.st2 < cost) return alert('スタミナが足りません！「貯める」で回復しよう！');
+    let bonus = (WEAK[m.t] === f.t) ? 20 : 0;
+    let dmg = (n === 1 ? m.d1 : m.d2) + dmgBuff + bonus;
+    dmgBuff = 0;
+    m.st2 -= cost;
+    f.hp2 = Math.max(0, f.hp2 - dmg);
+    l += `▶${m.n}の「${n===1?m.m1:m.m2}」！${dmg}ダメージ！${bonus ? '（🔥弱点＋20！）' : ''}\n`;
+    if(n === 2 && m.sp.startsWith('heal')) { let h = Number(m.sp.slice(4)); m.hp2 = Math.min(m.maxHp, m.hp2 + h); l += `✨HPが${h}回復！\n`; }
+    if(n === 2 && m.sp.startsWith('drain')) { let d = Number(m.sp.slice(5)); m.hp2 = Math.min(m.maxHp, m.hp2 + d); l += `✨HPを${d}吸収！\n`; }
+  }
 
   let nf = foeT.findIndex(c => c.hp2 > 0);
   if(f.hp2 === 0 && nf !== -1) { fI = nf; l += `相手は${foeT[fI].n}を出した！\n`; }
 
   if(pvp) {
-    conn.send({t:'act', k:'atk', myTeam:myT, foeTeam:foeT, mI, fI, mE, l});
+    conn.send({t:'act', k:'atk', myTeam:myT, foeTeam:foeT, mI, fI, l});
     if(nf === -1) {
       coin += 200; save();
       document.getElementById('log').innerText = l + '🏆友達に勝利！200G獲得！';
@@ -499,13 +519,20 @@ function act(k) {
     document.getElementById('log').innerText = l + '🏆AIに勝利！150G獲得！';
     turn = false; return renderB();
   }
-  fE++;
-  let af = foeT[fI], u2 = fE >= 2;
-  let fBonus = (WEAK[af.t] === m.t) ? 20 : 0;
-  let ad = (u2 ? af.d2 : af.d1) + fBonus;
-  fE -= u2 ? 2 : 1;
-  m.hp2 = Math.max(0, m.hp2 - ad);
-  l += `◀AIの${af.n}の「${u2?af.m2:af.m1}」！${ad}ダメージ！${fBonus ? '（💦弱点＋20！）' : ''}\n`;
+
+  let af = foeT[fI];
+  if(af.st2 < 15) {
+    af.st2 = Math.min(af.maxSt, af.st2 + 20);
+    l += `◀AIの${af.n}は「貯める」でスタミナを20回復した！\n`;
+  } else {
+    let u2 = af.st2 >= 35;
+    let fBonus = (WEAK[af.t] === m.t) ? 20 : 0;
+    let ad = (u2 ? af.d2 : af.d1) + fBonus;
+    af.st2 -= u2 ? 35 : 15;
+    m.hp2 = Math.max(0, m.hp2 - ad);
+    l += `◀AIの${af.n}の「${u2?af.m2:af.m1}」！${ad}ダメージ！${fBonus ? '（💦弱点＋20！）' : ''}\n`;
+  }
+
   let nm = myT.findIndex(c => c.hp2 > 0);
   if(m.hp2 === 0) {
     if(nm === -1) {
@@ -515,7 +542,8 @@ function act(k) {
     }
     mI = nm; l += `${myT[mI].n}を出した！\n`;
   }
-  mE++;
+
+  myT.forEach(c => { if(c.hp2 > 0) c.st2 = Math.min(c.maxSt, c.st2 + 5); });
   document.getElementById('log').innerText = l;
   renderB();
 }
@@ -528,7 +556,7 @@ function remoteAct(d) {
   }
   if(d.k === 'sup') {
     foeT = d.myTeam; myT = d.foeTeam;
-    fI = d.mI; mI = d.fI; mE = d.fE;
+    fI = d.mI; mI = d.fI;
     let nm = myT.findIndex(c => c.hp2 > 0);
     if(nm === -1) {
       coin += 50; save();
@@ -539,14 +567,15 @@ function remoteAct(d) {
     return renderB();
   }
   foeT = d.myTeam; myT = d.foeTeam;
-  fI = d.mI; mI = d.fI; fE = d.mE;
+  fI = d.mI; mI = d.fI;
   let nm = myT.findIndex(c => c.hp2 > 0);
   if(nm === -1) {
     coin += 50; save();
     document.getElementById('log').innerText = d.l + '😢友達に敗北…50G獲得！';
     turn = false; return renderB();
   }
-  mE++; supUsed = false; turn = true;
+  myT.forEach(c => { if(c.hp2 > 0) c.st2 = Math.min(c.maxSt, c.st2 + 5); });
+  supUsed = false; turn = true;
   document.getElementById('log').innerText = d.l + 'あなたのターン！';
   renderB();
 }
